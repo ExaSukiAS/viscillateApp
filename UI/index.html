@@ -21,10 +21,16 @@
           <span class="connectionText">Disconnected</span>
         </div>
 
-        <div class="voltageModeContainer"> <!--states: inactive or ""-->
+        <div class="voltageModeContainer inactive"> <!--states: inactive or ""-->
             Voltage Mode:
             <div class="vMode" id="vMode50">±40V</div> <!--states: active or ""-->
             <div class="vMode" id="vMode20">±20V</div> <!--states: active or ""-->
+        </div>
+
+        <div class="signalPreferencesContainer"> <!--states: inactive or ""-->
+            <div class="sigMode" id="modeHiRes">High-Res</div> <!--states: active or ""-->
+            <div class="sigMode" id="modePeak">Peak Detection</div> <!--states: active or ""-->
+            <div class="highlightPillSignal peak"></div> <!--states: hiRes or peak-->
         </div>
 
         <button class="playPauseBtn inactive"> <!--states: inactive or ""-->
@@ -52,7 +58,7 @@
       </div>
 
       <div class="right">
-        <div class = "graphInfo">
+        <div class = "graphInfo inactive"> <!--states: inactive or ""-->
           <div class="horizontalGroup">
             <div class="graphInfoElement" id="Vpp">Vpp: --V</div> <!--states: inactive or ""-->
             <div class="graphInfoElement" id="Vrms">Vrms: --V</div> <!--states: inactive or ""-->

@@ -126,6 +126,10 @@ body {
   align-items: center;
   gap: 20px;
 }
+.main-oscilloscope .right .graphInfo.inactive {
+  pointer-events: none;
+  opacity: 0.5;
+}
 .main-oscilloscope .right .graphInfo .horizontalGroup {
   width: calc(100% - 10px);
   display: flex;
@@ -310,7 +314,7 @@ body {
   background: #2fd82f;
   box-shadow: 0 0 12px #2fd82f;
 }
-.head .left .voltageModeContainer {
+.head .left .voltageModeContainer, .head .left .signalPreferencesContainer {
   font-size: 14px;
   color: #f8f9fa;
   display: flex;
@@ -321,19 +325,43 @@ body {
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid #80aaff;
+  position: relative;
 }
-.head .left .voltageModeContainer.inactive {
+.head .left .voltageModeContainer.inactive, .head .left .signalPreferencesContainer.inactive {
   border: 1px solid #333333;
-  color: rgba(248, 249, 250, 0.2117647059);
+  color: rgba(248, 249, 250, 0.3647058824);
 }
-.head .left .voltageModeContainer .vMode {
+.head .left .voltageModeContainer.inactive .highlightPillSignal, .head .left .signalPreferencesContainer.inactive .highlightPillSignal {
+  opacity: 0;
+}
+.head .left .voltageModeContainer .vMode, .head .left .voltageModeContainer .sigMode, .head .left .signalPreferencesContainer .vMode, .head .left .signalPreferencesContainer .sigMode {
   padding: 1px 6px;
 }
-.head .left .voltageModeContainer .vMode.active {
+.head .left .voltageModeContainer .vMode.active, .head .left .voltageModeContainer .sigMode.active, .head .left .signalPreferencesContainer .vMode.active, .head .left .signalPreferencesContainer .sigMode.active {
   color: #80aaff;
   background-color: rgba(128, 170, 255, 0.1450980392);
   border-radius: 100px;
   border: 1px solid #4e83ef;
+}
+.head .left .voltageModeContainer .sigMode, .head .left .signalPreferencesContainer .sigMode {
+  cursor: pointer;
+}
+.head .left .voltageModeContainer .highlightPillSignal, .head .left .signalPreferencesContainer .highlightPillSignal {
+  background-color: rgba(128, 170, 255, 0.2196078431);
+  border: 1px solid #4e83ef;
+  border-radius: 100px;
+  height: 20px;
+  position: absolute;
+  transition: 0.3s;
+  margin-bottom: 1px;
+}
+.head .left .voltageModeContainer .highlightPillSignal.hiRes, .head .left .signalPreferencesContainer .highlightPillSignal.hiRes {
+  width: 79px;
+  left: 8px;
+}
+.head .left .voltageModeContainer .highlightPillSignal.peak, .head .left .signalPreferencesContainer .highlightPillSignal.peak {
+  width: 120px;
+  left: 91px;
 }
 .head .left .playPauseBtn {
   font-family: "Poppins", sans-serif;

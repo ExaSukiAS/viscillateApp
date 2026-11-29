@@ -116,6 +116,10 @@ body{
       justify-content: space-between;
       align-items: center;
       gap: 20px;
+      &.inactive{
+        pointer-events: none; 
+        opacity: 0.5;
+      }
       .horizontalGroup{
         width: calc(100% - 10px);
         display: flex;
@@ -315,7 +319,7 @@ body{
       }
     }
 
-    .voltageModeContainer{
+    .voltageModeContainer, .signalPreferencesContainer{
       font-size: $font-normal;
       color: color(text);
       display: flex;
@@ -326,19 +330,46 @@ body{
       padding: 4px 10px;
       border-radius: 6px;
       border: 1px solid color(primary-light);
+      position: relative;
 
       &.inactive{
         border: 1px solid color(background-lighter);
-        color: #f8f9fa36;
+        color: #f8f9fa5d;
+
+        .highlightPillSignal{
+          opacity: 0;
+        }
       }
 
-      .vMode{
+      .vMode, .sigMode{
         padding: 1px 6px;
         &.active{
           color: color(primary-light);
           background-color: #80aaff25;
           border-radius: 100px;
           border: 1px solid color(primary);
+        }
+      }
+
+      .sigMode{
+        cursor: pointer;
+      }
+
+      .highlightPillSignal{
+        background-color: #80aaff38;
+        border: 1px solid color(primary);
+        border-radius: 100px;
+        height: 20px;
+        position: absolute;
+        transition: .3s;
+        margin-bottom: 1px;
+        &.hiRes{
+          width: 79px;
+          left: 8px;
+        }
+        &.peak{
+          width: 120px;
+          left: 91px;         
         }
       }
     }

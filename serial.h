@@ -237,10 +237,17 @@ public:
         UI.setTimeFrameCallback([this](double newTimeFrame) {
             return this->setTimeFrame(newTimeFrame);
         });
+
+        // Give UI access only to setSignalPref()
+        UI.setSignalPrefCallback([this](double newSignalPref) {
+            return this->setSignalPref(newSignalPref);
+        });
     }
 
+    // Safe cleanup if serial is destroyed before UI
      ~RPSerial() {
-        UI.setTimeFrameCallback(nullptr); // Safe cleanup if serial is destroyed before UI
+        UI.setTimeFrameCallback(nullptr); 
+        UI.setSignalPrefCallback(nullptr); 
     }
 
     // scans for rp2040
@@ -393,6 +400,25 @@ public:
         timeFrame = timeFrame * 1000.0f; // Convert ms to microseconds
 
         bool ok = sendCommand(target, timeFrameSetByte, timeFrame);
+        if (openedTemp) CloseHandle(target);
+        return ok;
+    }
+
+    // Sets the signal preference for the oscilloscope. The RP2040 will then adjust its data processing accordingly.
+    // pref -> true for peak detection, false for high-resolution mode
+    bool setSignalPref(bool pref){
+        HANDLE target = hStream;
+        bool openedTemp = false;
+
+        if (target == INVALID_HANDLE_VALUE) {
+            if (!rpConnected || rpPortName.empty()) return false;
+            target = openAndConfigureSerial(rpPortName);
+            if (target == INVALID_HANDLE_VALUE) return false;
+            setSerialTimeouts(target, 50, 100, 50);
+            openedTemp = true;
+        }
+
+        bool ok = sendCommand(target, pref ? 0x0B : 0x0C); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
         if (openedTemp) CloseHandle(target);
         return ok;
     }

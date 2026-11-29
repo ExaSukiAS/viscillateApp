@@ -4,15 +4,21 @@ export function changeConnState(newState){
     const connIndicatorDiv = document.querySelector(".connectionIndicator");
     const connText = document.querySelector(".connectionText"); 
     const graphSettingsDiv = document.querySelector(".graphSettings");
+    const voltageModeContainer = document.querySelector(".voltageModeContainer");
+    const graphInfoContainer = document.querySelector(".graphInfo");
 
     if(newState == true){
         connIndicatorDiv.classList.add('connected');
         connText.textContent = 'Connected'; 
         graphSettingsDiv.classList.remove('inactive');
+        voltageModeContainer.classList.remove('inactive');
+        graphInfoContainer.classList.remove('inactive');
     } else {
         connIndicatorDiv.classList.remove('connected');
         connText.textContent = 'Disconnected'; 
         graphSettingsDiv.classList.add('inactive');
+        voltageModeContainer.classList.add('inactive');
+        graphInfoContainer.classList.add('inactive');
     }
 }
 
@@ -95,6 +101,7 @@ export function navitageToPage(page){
     const voltmeterPage = document.querySelector(".main-voltmeter");
     const oscilloscopePage = document.querySelector(".main-oscilloscope");
     const highlightPill = document.querySelector(".highlightPill");
+    const signalPreferencesContainer = document.querySelector(".signalPreferencesContainer");
 
     if(page === 'voltmeter'){
         voltmeterPage.classList.remove("inactive");
@@ -102,11 +109,27 @@ export function navitageToPage(page){
 
         highlightPill.classList.add("voltmeter");
         oscilloscopePage.classList.add("inactive");
+
+        signalPreferencesContainer.classList.add("inactive");
     } else {
         oscilloscopePage.classList.remove("inactive");
         highlightPill.classList.remove("voltmeter");
 
         highlightPill.classList.add("oscilloscope");
         voltmeterPage.classList.add("inactive");
+
+        signalPreferencesContainer.classList.remove("inactive");
+    }
+}
+
+export function changeSignalPref(mode){
+    const highlightPillSignal = document.querySelector(".highlightPillSignal");
+
+    if(mode === 'hiRes'){
+        highlightPillSignal.classList.remove("peak");
+        highlightPillSignal.classList.add("hiRes");
+    } else {
+        highlightPillSignal.classList.remove("hiRes");
+        highlightPillSignal.classList.add("peak");
     }
 }

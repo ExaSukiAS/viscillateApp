@@ -35,6 +35,7 @@ private:
     std::chrono::steady_clock::time_point lastSyncTime; // last time when JS was notified about buffer through IPC
 
     std::function<bool(double)> setTimeFrame;
+    std::function<bool(double)> setSignalPref;
 
     // windows message queues for sending IPC messages to JS from outside main thread
     #define WM_SCOPE_SYNC (WM_USER + 1)
@@ -200,6 +201,16 @@ private:
             } else {
                 std::cerr << "setTimeFrame callback not set!" << std::endl;
             }
+        } else if (msgParts[0] == L"signalPref") {
+            // Handle signal preference update
+            std::wstring pref = msgParts[1];
+            std::cout << "[UIhandler] Signal preference updated to: " << std::string(pref.begin(), pref.end()) << std::endl;
+
+            if(pref == L"hiRes"){
+                setSignalPref(0); // 0 for high-resolution mode
+            } else if(pref == L"peak"){
+                setSignalPref(1); // 1 for peak detection mode
+            }
         }
     }
 
@@ -312,5 +323,10 @@ public:
     // Sets the callback function for updating the time frame
     void setTimeFrameCallback(std::function<bool(double)> callback) {
         setTimeFrame = callback;
+    }
+
+    // Sets the callback function for updating the signal preference
+    void setSignalPrefCallback(std::function<bool(double)> callback) {
+        setSignalPref = callback;
     }
 };

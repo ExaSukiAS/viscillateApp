@@ -1,4 +1,4 @@
-import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, navitageToPage } from "/DOMelementFuncs.js";
+import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, navitageToPage, changeSignalPref } from "/DOMelementFuncs.js";
 import { appendGraphData } from "./graph.js"; // IMPORT THE NEW FUNCTION
 
 let sharedFloatView = null;
@@ -39,6 +39,7 @@ window.addEventListener('DOMContentLoaded', () => {
     window.chrome.webview.postMessage("ready:dom");
 });
 
+// Add event listeners for page navigation buttons
 document.querySelector("#modeOss").addEventListener('click', () => {
     currentPage = "oscilloscope";
     navitageToPage(currentPage);
@@ -46,4 +47,14 @@ document.querySelector("#modeOss").addEventListener('click', () => {
 document.querySelector("#modeVolt").addEventListener('click', () => {
     currentPage = "voltmeter";
     navitageToPage(currentPage);
+});
+
+// Add event listeners for signal preference buttons
+document.querySelector("#modeHiRes").addEventListener('click', () => {
+    changeSignalPref("hiRes");
+    window.chrome.webview.postMessage("signalPref:hiRes");
+});
+document.querySelector("#modePeak").addEventListener('click', () => {
+    changeSignalPref("peak");
+    window.chrome.webview.postMessage("signalPref:peak");
 });
