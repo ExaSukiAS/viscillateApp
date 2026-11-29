@@ -23,17 +23,17 @@
 
         <div class="voltageModeContainer inactive"> <!--states: inactive or ""-->
             Voltage Mode:
-            <div class="vMode" id="vMode50">±40V</div> <!--states: active or ""-->
-            <div class="vMode" id="vMode20">±20V</div> <!--states: active or ""-->
+            <div class="vMode" id="vMode50" title="The device can measure up to ±40V">±40V</div> <!--states: active or ""-->
+            <div class="vMode" id="vMode20" title="The device can measure up to ±20V">±20V</div> <!--states: active or ""-->
         </div>
 
         <div class="signalPreferencesContainer"> <!--states: inactive or ""-->
-            <div class="sigMode" id="modeHiRes">High-Res</div> <!--states: active or ""-->
-            <div class="sigMode" id="modePeak">Peak Detection</div> <!--states: active or ""-->
-            <div class="highlightPillSignal peak"></div> <!--states: hiRes or peak-->
+            <div class="highlightPillSignal hiRes"></div> <!--states: hiRes or peak-->
+            <div class="sigMode" id="modeHiRes" title="Higher voltage accuracy; peaks not preserved (> 2 ms time frame only)">Oversampling</div> <!--states: active or ""-->
+            <div class="sigMode" id="modePeak" title="Preserves all peaks and fluctuations; moderate voltage accuracy">Peak Detection</div> <!--states: active or ""-->
         </div>
 
-        <button class="playPauseBtn inactive"> <!--states: inactive or ""-->
+        <button class="playPauseBtn inactive" title="Play/Pause the graph"> <!--states: inactive or ""-->
           <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
               <path d="M320-200v-560l440 280-440 280Zm80-280Zm0 134 210-134-210-134v268Z" />
           </svg>
@@ -44,8 +44,8 @@
       <div class="right">
         <div class="modeSelectContainer">
           <div class="modes">
-            <button class="mode" id="modeOss">Oscilloscope</button> <!--states: active or ""-->
-            <button class="mode" id="modeVolt">Voltmeter</button> <!--states: active or ""-->
+            <button class="mode" id="modeOss" title="Oscilloscope mode">Oscilloscope</button> <!--states: active or ""-->
+            <button class="mode" id="modeVolt" title="Voltmeter mode">Voltmeter</button> <!--states: active or ""-->
             <div class="highlightPill oscilloscope"></div> <!--states: oscilloscope or voltmeter-->
           </div>
         </div>
@@ -77,30 +77,30 @@
           </div>
         </div>
         <div class="horizontalDivider"></div>
-        <div class="graphSettings inactive"> <!--states: inactive or ""-->
-          <h2>Graph Zooming and Panning</h2>
-          <div class="slider-container" id="timeFrame">
-            <div class="slider-label">Graph Time Frame (ms)</div>
-            <div class="slider-wrapper">
-              <input type="number" class="floating-input" id="timeFrameTextBox" value="100"/>
-              <input type="range" class="styled-slider" id="timeFrameSlider" min="0.5" max="2000" value="100" step="2"/>
+          <div class="graphSettings inactive"> <!--states: inactive or ""-->
+            <h2>Graph Zooming and Panning</h2>
+            <div class="slider-container" id="timeFrame">
+              <div class="slider-label">Graph Time Frame (ms)</div>
+              <div class="slider-wrapper">
+                <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="timeFrameTextBox" value="100" aria-label="Graph Time Frame (ms)"/>
+                <input type="range" class="styled-slider" id="timeFrameSlider" min="0.1" max="2000" value="100" step="0.1"/>
+              </div>
+            </div>
+            <div class="slider-container" id="voltageLimit">
+              <div class="slider-label">Graph Voltage Range (V)</div>
+              <div class="slider-wrapper">
+                <div class="floating-input-wrapper"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="voltageLimitTextBox" value="50" aria-label="Graph Voltage Range (V)"/></div>
+                <input type="range" class="styled-slider" id="voltageLimitSlider" min="1" max="50" value="50"/>
+              </div>
+            </div>
+            <div class="slider-container" id="voltageOffset">
+              <div class="slider-label">Graph Voltage Offset (V)</div>
+              <div class="slider-wrapper">
+                <div class="floating-input-wrapper"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="voltageOffsetTextBox" value="0" aria-label="Graph Voltage Offset (V)"/></div>
+                <input type="range" class="styled-slider" id="voltageOffsetSlider" min="-50" max="50" value="0"/>
+              </div>
             </div>
           </div>
-          <div class="slider-container" id="voltageLimit">
-            <div class="slider-label">Graph Voltage Range (V)</div>
-            <div class="slider-wrapper">
-              <div class="floating-input-wrapper"><input type="number" class="floating-input" id="voltageLimitTextBox" value="50"/></div>
-              <input type="range" class="styled-slider" id="voltageLimitSlider" min="1" max="50" value="50"/>
-            </div>
-          </div>
-          <div class="slider-container" id="voltageOffset">
-            <div class="slider-label">Graph Voltage Offset (V)</div>
-            <div class="slider-wrapper">
-              <div class="floating-input-wrapper"><input type="number" class="floating-input" id="voltageOffsetTextBox" value="0"/></div>
-              <input type="range" class="styled-slider" id="voltageOffsetSlider" min="-50" max="50" value="0"/>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 

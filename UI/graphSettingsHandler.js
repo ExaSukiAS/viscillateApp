@@ -8,94 +8,330 @@ const timeFrameTextBox = document.querySelector("#timeFrameTextBox");
 const voltageLimitTextBox = document.querySelector("#voltageLimitTextBox");
 const voltageOffsetTextBox = document.querySelector("#voltageOffsetTextBox");
 
-let currentTimeFrame = 100;
-let currentVoltageLimit = 50;
-let currentVoltageOffset = 0;
+// Tracks current validated values
+const state = {
+  timeFrame: 100,
+  voltageLimit: 50,
+  voltageOffset: 0,
+};
 
-// debounce function 
-function debounce(func, delay = 400) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => func(...args), delay);
-  };
+// Minimum and maximum value boundaries (matching slider min/max)
+const timeFrameRange = [0.1, 2000];
+const voltageLimitRange = [1, 50];
+const voltageOffsetRange = [-50, 50];
+
+const DECIMAL_PRECISION = 6;
+
+function normalizeNumber(num) {
+  const rounded = Number(num.toFixed(DECIMAL_PRECISION));
+  return Object.is(rounded, -0) || rounded === 0 ? 0 : rounded;
 }
 
-// this function is is fired whenever graph settings are changed (debounced)
-const updateGraphSettings = debounce(() => {
-  window.chrome.webview.postMessage(`graphSettings:${currentTimeFrame}:${currentVoltageLimit}:${currentVoltageOffset}`); // inform C++ of the new settings
-  changeGraphVoltageRange(currentVoltageOffset - currentVoltageLimit, currentVoltageOffset + currentVoltageLimit); // update the graph's voltage range
-  changeDisplayTimeFrame(currentTimeFrame); // update the graph's time frame
-}, 400);
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
 
+function formatNumber(value) {
+  return String(normalizeNumber(value));
+}
+
+// Filters invalid characters without losing cursor position.
+// Allows digits, one decimal point (normalizing ',' to '.'), and an optional leading '-'.
+function sanitizeNumericInput(raw, cursorPos, allowNegative) {
+  const safeCursor = typeof cursorPos === "number" ? cursorPos : raw.length;
+  let out = "";
+  let hasDecimal = false;
+  let newCursor = 0;
+
+  for (let i = 0; i < raw.length; i++) {
+    if (i === safeCursor) {
+      newCursor = out.length;
+    }
+
+    let ch = raw[i];
+    if (ch === ",") ch = ".";
+
+    if (ch >= "0" && ch <= "9") {
+      out += ch;
+    } else if (ch === "." && !hasDecimal) {
+      hasDecimal = true;
+      out += ch;
+    } else if (ch === "-" && allowNegative && out.length === 0) {
+      out += ch;
+    }
+  }
+
+  if (safeCursor >= raw.length) {
+    newCursor = out.length;
+  }
+
+  return { value: out, cursor: newCursor };
+}
+
+function isCompleteNumericString(str) {
+  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(str);
+}
+
+// Debounce with flush() so Enter, blur, and slider release can commit immediately
+function debounce(func, delay = 400) {
+  let timer = null;
+  let pendingArgs = null;
+
+  const debounced = (...args) => {
+    pendingArgs = args;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const argsToUse = pendingArgs;
+      pendingArgs = null;
+      func(...argsToUse);
+    }, delay);
+  };
+
+  debounced.flush = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+      const argsToUse = pendingArgs;
+      pendingArgs = null;
+      func(...argsToUse);
+    }
+  };
+
+  return debounced;
+}
+
+let lastSentSignature = `${state.timeFrame}:${state.voltageLimit}:${state.voltageOffset}`;
+
+function sendGraphSettings() {
+  const signature = `${state.timeFrame}:${state.voltageLimit}:${state.voltageOffset}`;
+  if (signature === lastSentSignature) return;
+  lastSentSignature = signature;
+
+  window.chrome?.webview?.postMessage?.(`graphSettings:${signature}`);
+  changeGraphVoltageRange(
+    normalizeNumber(state.voltageOffset - state.voltageLimit),
+    normalizeNumber(state.voltageOffset + state.voltageLimit)
+  );
+  changeDisplayTimeFrame(state.timeFrame);
+}
+
+const updateGraphSettings = debounce(sendGraphSettings, 400);
 
 // Calculates the exact horizontal position for the floating textbox relative to the slider thumb position.
-function updateFloatingInputPosition(sliderElement, textBoxElement) {
-  const min = parseFloat(sliderElement.min) || 0;
-  const max = parseFloat(sliderElement.max) || 100;
-  const val = parseFloat(sliderElement.value) || 0;
+function updateFloatingInputPosition(sliderElement, textBoxElement, valueOverride) {
+  const width = sliderElement.clientWidth;
+  if (width <= 0) return;
+
+  const parsedMin = parseFloat(sliderElement.min);
+  const parsedMax = parseFloat(sliderElement.max);
+  const parsedSliderVal = parseFloat(sliderElement.value);
+
+  const min = Number.isFinite(parsedMin) ? parsedMin : 0;
+  const max = Number.isFinite(parsedMax) ? parsedMax : 100;
+  const val = Number.isFinite(valueOverride)
+    ? valueOverride
+    : Number.isFinite(parsedSliderVal)
+      ? parsedSliderVal
+      : min;
 
   const thumbWidth = 20;
-  const percent = (val - min) / (max - min || 1);
+  const span = max - min;
+  const percent = span > 0 ? clamp((val - min) / span, 0, 1) : 0;
 
   // Calculate pixel offset accounting for thumb radius centered over track ends
-  const offset = percent * (sliderElement.clientWidth - thumbWidth) + thumbWidth / 2;
+  const offset = percent * (width - thumbWidth) + thumbWidth / 2;
 
   // Center the floating box over the thumb (using CSS transform for centering)
   textBoxElement.style.left = `${offset}px`;
-  textBoxElement.style.transform = `translateX(-50%)`;
+  textBoxElement.style.transform = "translateX(-50%)";
 }
 
-// handler to sync inputs, update floating position, and debounce updates
-function handleGraphSettingChange(sourceElement, sliderElement, textBoxElement, updateVariable) {
-  const value = parseFloat(sourceElement.value) || 0;
+function bindRangeControl({ slider, textBox, range, getValue, setValue }) {
+  const [min, max] = range;
+  const allowNegative = min < 0;
+  const rawStep = parseFloat(slider.step);
+  const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
 
-  // Sync value between slider and textbox
-  sliderElement.value = value;
-  textBoxElement.value = value;
+  let valueOnFocus = getValue();
 
-  // Update state variable
-  updateVariable(value);
+  function applyValue(rawValue, { updateTextBox = true, flush = false } = {}) {
+    const clamped = normalizeNumber(clamp(rawValue, min, max));
 
-  // Position textbox directly above thumb
-  updateFloatingInputPosition(sliderElement, textBoxElement);
+    setValue(clamped);
+    slider.value = String(clamped);
 
-  // Debounce graph rendering call
-  updateGraphSettings();
+    if (updateTextBox) {
+      textBox.value = formatNumber(clamped);
+    }
+
+    updateFloatingInputPosition(slider, textBox, clamped);
+    updateGraphSettings();
+
+    if (flush) {
+      updateGraphSettings.flush();
+    }
+  }
+
+  function commitTextBox({ flush = true } = {}) {
+    const { value: sanitized } = sanitizeNumericInput(
+      textBox.value,
+      textBox.value.length,
+      allowNegative
+    );
+
+    if (!isCompleteNumericString(sanitized)) {
+      const fallback = getValue();
+      textBox.value = formatNumber(fallback);
+      slider.value = String(fallback);
+      updateFloatingInputPosition(slider, textBox, fallback);
+      if (flush) updateGraphSettings.flush();
+      return;
+    }
+
+    const parsed = Number(sanitized);
+    if (Number.isNaN(parsed)) {
+      const fallback = getValue();
+      textBox.value = formatNumber(fallback);
+      if (flush) updateGraphSettings.flush();
+      return;
+    }
+
+    applyValue(parsed, { updateTextBox: true, flush });
+  }
+
+  // Slider events
+  slider.addEventListener("input", () => {
+    const parsed = parseFloat(slider.value);
+    if (!Number.isFinite(parsed)) return;
+    applyValue(parsed, { updateTextBox: true, flush: false });
+  });
+
+  slider.addEventListener("change", () => {
+    const parsed = parseFloat(slider.value);
+    if (!Number.isFinite(parsed)) return;
+    applyValue(parsed, { updateTextBox: true, flush: true });
+  });
+
+  // Textbox events
+  textBox.addEventListener("focus", () => {
+    valueOnFocus = getValue();
+  });
+
+  textBox.addEventListener("input", () => {
+    const raw = textBox.value;
+    const cursorPos = textBox.selectionStart;
+    const { value: sanitized, cursor } = sanitizeNumericInput(
+      raw,
+      cursorPos,
+      allowNegative
+    );
+
+    // Only touch textBox.value if illegal characters had to be stripped
+    if (sanitized !== raw) {
+      textBox.value = sanitized;
+      textBox.setSelectionRange(cursor, cursor);
+    }
+
+    // Leave incomplete states ("", "-", ".", "-.") untouched while the user is typing
+    if (!isCompleteNumericString(sanitized)) {
+      return;
+    }
+
+    const parsed = Number(sanitized);
+    if (Number.isNaN(parsed)) return;
+
+    // Update slider & debounced output without rewriting textBox.value mid-edit
+    applyValue(parsed, { updateTextBox: false, flush: false });
+  });
+
+  textBox.addEventListener("blur", () => {
+    commitTextBox({ flush: true });
+  });
+
+  textBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitTextBox({ flush: true });
+      valueOnFocus = getValue();
+      textBox.select();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      applyValue(valueOnFocus, { updateTextBox: true, flush: true });
+      textBox.blur();
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const direction = e.key === "ArrowUp" ? 1 : -1;
+      const multiplier = e.shiftKey ? 10 : 1;
+
+      const { value: sanitized } = sanitizeNumericInput(
+        textBox.value,
+        textBox.value.length,
+        allowNegative
+      );
+      const base = isCompleteNumericString(sanitized)
+        ? Number(sanitized)
+        : getValue();
+      const safeBase = Number.isFinite(base) ? base : getValue();
+
+      applyValue(safeBase + direction * step * multiplier, {
+        updateTextBox: true,
+        flush: false,
+      });
+    }
+  });
+
+  // Sync initial DOM state
+  const initial = normalizeNumber(clamp(getValue(), min, max));
+  setValue(initial);
+  slider.value = String(initial);
+  textBox.value = formatNumber(initial);
+  updateFloatingInputPosition(slider, textBox, initial);
+
+  return () => updateFloatingInputPosition(slider, textBox, getValue());
 }
 
-// Slider event listeners
-timeFrameSlider.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, timeFrameSlider, timeFrameTextBox, (val) => currentTimeFrame = val);
-});
+const repositionCallbacks = [
+  bindRangeControl({
+    slider: timeFrameSlider,
+    textBox: timeFrameTextBox,
+    range: timeFrameRange,
+    getValue: () => state.timeFrame,
+    setValue: (val) => {
+      state.timeFrame = val;
+    },
+  }),
+  bindRangeControl({
+    slider: voltageLimitSlider,
+    textBox: voltageLimitTextBox,
+    range: voltageLimitRange,
+    getValue: () => state.voltageLimit,
+    setValue: (val) => {
+      state.voltageLimit = val;
+    },
+  }),
+  bindRangeControl({
+    slider: voltageOffsetSlider,
+    textBox: voltageOffsetTextBox,
+    range: voltageOffsetRange,
+    getValue: () => state.voltageOffset,
+    setValue: (val) => {
+      state.voltageOffset = val;
+    },
+  }),
+];
 
-voltageLimitSlider.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, voltageLimitSlider, voltageLimitTextBox, (val) => currentVoltageLimit = val);
-});
-
-voltageOffsetSlider.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, voltageOffsetSlider, voltageOffsetTextBox, (val) => currentVoltageOffset = val);
-});
-
-// Textbox event listeners
-timeFrameTextBox.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, timeFrameSlider, timeFrameTextBox, (val) => currentTimeFrame = val);
-});
-
-voltageLimitTextBox.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, voltageLimitSlider, voltageLimitTextBox, (val) => currentVoltageLimit = val);
-});
-
-voltageOffsetTextBox.addEventListener('input', (e) => {
-  handleGraphSettingChange(e.target, voltageOffsetSlider, voltageOffsetTextBox, (val) => currentVoltageOffset = val);
-});
-
-// Initialize positions on page load and window resize
 function initializePositions() {
-  updateFloatingInputPosition(timeFrameSlider, timeFrameTextBox);
-  updateFloatingInputPosition(voltageLimitSlider, voltageLimitTextBox);
-  updateFloatingInputPosition(voltageOffsetSlider, voltageOffsetTextBox);
+  repositionCallbacks.forEach((reposition) => reposition());
 }
 
-window.addEventListener('load', initializePositions);
-window.addEventListener('resize', initializePositions);
+// Automatically repositions floating inputs when .graphSettings transitions out of .inactive
+if (typeof ResizeObserver !== "undefined") {
+  const observer = new ResizeObserver(initializePositions);
+  observer.observe(timeFrameSlider);
+  observer.observe(voltageLimitSlider);
+  observer.observe(voltageOffsetSlider);
+}
+
+window.addEventListener("load", initializePositions);
+window.addEventListener("resize", initializePositions);

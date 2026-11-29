@@ -203,7 +203,7 @@ body{
           color: color(text);
           font-size: $font-small;
           font-weight: 500;
-          width: 30px;
+          width: 40px;
           border-radius: 6px;
           padding: 0px 6px;
           text-align: center;
@@ -349,6 +349,7 @@ body{
           border-radius: 100px;
           border: 1px solid color(primary);
         }
+        z-index: 1;
       }
 
       .sigMode{
@@ -363,13 +364,14 @@ body{
         position: absolute;
         transition: .3s;
         margin-bottom: 1px;
+        z-index: 0;
         &.hiRes{
-          width: 79px;
+          width: 115px;
           left: 8px;
         }
         &.peak{
           width: 120px;
-          left: 91px;         
+          left: 127px;         
         }
       }
     }
@@ -428,6 +430,7 @@ body{
           &.active{
             color: color(primary-light);
           }
+          z-index: 1;
         }
       }
       .highlightPill{
@@ -445,6 +448,7 @@ body{
           width: 86px;
           left: 119px;         
         }
+        z-index: 0;
       }
     }
   }

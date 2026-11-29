@@ -208,7 +208,7 @@ body {
   color: #f8f9fa;
   font-size: 12px;
   font-weight: 500;
-  width: 30px;
+  width: 40px;
   border-radius: 6px;
   padding: 0px 6px;
   text-align: center;
@@ -343,6 +343,9 @@ body {
   border-radius: 100px;
   border: 1px solid #4e83ef;
 }
+.head .left .voltageModeContainer .vMode, .head .left .voltageModeContainer .sigMode, .head .left .signalPreferencesContainer .vMode, .head .left .signalPreferencesContainer .sigMode {
+  z-index: 1;
+}
 .head .left .voltageModeContainer .sigMode, .head .left .signalPreferencesContainer .sigMode {
   cursor: pointer;
 }
@@ -354,14 +357,15 @@ body {
   position: absolute;
   transition: 0.3s;
   margin-bottom: 1px;
+  z-index: 0;
 }
 .head .left .voltageModeContainer .highlightPillSignal.hiRes, .head .left .signalPreferencesContainer .highlightPillSignal.hiRes {
-  width: 79px;
+  width: 115px;
   left: 8px;
 }
 .head .left .voltageModeContainer .highlightPillSignal.peak, .head .left .signalPreferencesContainer .highlightPillSignal.peak {
   width: 120px;
-  left: 91px;
+  left: 127px;
 }
 .head .left .playPauseBtn {
   font-family: "Poppins", sans-serif;
@@ -417,6 +421,9 @@ body {
 .head .right .modeSelectContainer .modes .mode.active {
   color: #80aaff;
 }
+.head .right .modeSelectContainer .modes .mode {
+  z-index: 1;
+}
 .head .right .modeSelectContainer .highlightPill {
   background-color: rgba(128, 170, 255, 0.2196078431);
   border: 1px solid #4e83ef;
@@ -432,6 +439,9 @@ body {
 .head .right .modeSelectContainer .highlightPill.voltmeter {
   width: 86px;
   left: 119px;
+}
+.head .right .modeSelectContainer .highlightPill {
+  z-index: 0;
 }
 
 ::-webkit-scrollbar {

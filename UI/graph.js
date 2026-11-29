@@ -144,7 +144,7 @@ function interactionPlugin() {
                     // Draw Delta T and Delta V Text on line
                     const deltaT = Math.abs(t2 - t1);
                     const deltaV = v2 - v1;
-                    const text = `ΔT: ${deltaT.toFixed(2)}ms | ΔV: ${deltaV.toFixed(2)}V`;
+                    const text = `ΔT: ${deltaT.toFixed(4)}ms | ΔV: ${deltaV.toFixed(2)}V`;
                     
                     ctx.font = `${12 * pr}px 'Poppins-Bold', sans-serif`;
                     const metrics = ctx.measureText(text);
