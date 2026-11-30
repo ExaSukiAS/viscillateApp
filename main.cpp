@@ -61,11 +61,11 @@ int main() {
 
             if(rpConnected){
                 if(isRpInitialized){
-                    bool modeChanged; uint8_t newMode;
+                    bool modeChanged = false;
+                    uint8_t newMode = 0;
                     serial.readADCChunkToSharedBuffer(modeChanged, newMode);
 
-                    std::string s = "mode:" + std::to_string(newMode);
-                    if(modeChanged) UI.sendMessageToJS(s);
+                    if (modeChanged) UI.sendMessageToJS("mode:" + std::to_string(newMode));
                 } else {
                     // Initialize RP2040 by fetching gain and offset constants, 
                     // requesting ADC stream, and setting initial time frame to 100ms and signal preference to peak detection mode (1)

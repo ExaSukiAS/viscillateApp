@@ -209,11 +209,11 @@ private:
     }
 
     // configures timeouts for serial communication
-    void setSerialTimeouts(HANDLE hSerial, DWORD readInterval, DWORD readTotalConst, DWORD writeTotalConst) {
+    void setSerialTimeouts(HANDLE hSerial, DWORD readInterval, DWORD readTotalConst, DWORD writeTotalConst, DWORD readTotalMult = 0) {
         COMMTIMEOUTS timeouts = {0};
         timeouts.ReadIntervalTimeout = readInterval;
         timeouts.ReadTotalTimeoutConstant = readTotalConst;
-        timeouts.ReadTotalTimeoutMultiplier = 0;
+        timeouts.ReadTotalTimeoutMultiplier = readTotalMult;
         timeouts.WriteTotalTimeoutConstant = writeTotalConst;
         timeouts.WriteTotalTimeoutMultiplier = 0;
         SetCommTimeouts(hSerial, &timeouts);
@@ -377,7 +377,7 @@ public:
         if (hStream == INVALID_HANDLE_VALUE) return false;
 
         drainRxBuffer(hStream);
-        setSerialTimeouts(hStream, MAXDWORD, 0, 50);
+        setSerialTimeouts(hStream, MAXDWORD, 10, 50, MAXDWORD);
 
         uint8_t cmd = voltmeterMode ? voltmeterStreamByte : oscilloscopeStreamByte;
         if (!sendCommand(hStream, cmd, 0)) {
@@ -464,13 +464,21 @@ public:
 
     // Reads available data from RP2040. Intended to be called rapidly in a while loop
     void readADCChunkToSharedBuffer(bool& modeChanged, uint8_t& newMode) {
-        if (hStream == INVALID_HANDLE_VALUE) return;
+        modeChanged = false;
 
-        uint8_t tempBuf[8192]; 
+        if (hStream == INVALID_HANDLE_VALUE) {
+            Sleep(10);
+            return;
+        }
+
+        uint8_t tempBuf[8192];
         DWORD bytesRead = 0;
-        
-        // Read whatever data arrived since the last loop iteration
-        if (ReadFile(hStream, tempBuf, sizeof(tempBuf), &bytesRead, NULL) && bytesRead > 0) {
+
+        if (!ReadFile(hStream, tempBuf, sizeof(tempBuf), &bytesRead, NULL)) {
+            Sleep(10); // Avoid spinning on error before serialThread detects disconnect
+            return;
+        }
+        if (bytesRead > 0) {
             streamRXBuffer.insert(streamRXBuffer.end(), tempBuf, tempBuf + bytesRead);
         }
 
@@ -500,12 +508,10 @@ public:
             }
 
             // detect voltage mode changes
-            if(prevVoltageMode != voltageMode || isFirstMode){
+            if (prevVoltageMode != voltageMode || isFirstMode) {
                 newMode = voltageMode;
                 modeChanged = true;
                 isFirstMode = false;
-            } else {
-                modeChanged = false;
             }
 
             // fetch correct gains and offsets
@@ -554,13 +560,13 @@ public:
                     }
                 }
 
-                printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
+                //printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
 
                 UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
             } else {
                 uint16_t adc = streamRXBuffer[6] | (streamRXBuffer[7] << 8);
                 float voltage = static_cast<float>((adc * gain + offset));
-                printf("Average voltage: %.2f\n", voltage);
+                //printf("Average voltage: %.2f\n", voltage);
 
                 std::ostringstream jsMessage;
                 jsMessage << "voltmeterReading:" << voltage;
