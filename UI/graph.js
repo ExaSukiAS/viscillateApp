@@ -184,7 +184,7 @@ function interactionPlugin() {
                     ctx.fill();
 
                     // Draw Floating Text
-                    const hoverText = `${time.toFixed(1)}ms, ${volt.toFixed(2)}V`;
+                    const hoverText = `${time.toFixed(4)}ms, ${volt.toFixed(2)}V`;
                     ctx.font = `${12 * pr}px 'Poppins', sans-serif`;
                     const hMetrics = ctx.measureText(hoverText);
                     
@@ -242,7 +242,12 @@ const opts = {
             },
             values: (u, splits) => splits.map(split => {
                 const mappedValue = (split / (ONE_FRAME_POINTS / 2)) * displayTimeMs; 
-                return Number.isInteger(mappedValue) ? mappedValue.toString() : mappedValue.toFixed(1);
+                if(mappedValue >= 100){
+                    return Number.isInteger(mappedValue) ? mappedValue.toString() : mappedValue.toFixed(2);
+                } else {
+                    return Number.isInteger(mappedValue) ? mappedValue.toString() : mappedValue.toFixed(3);
+                }
+                
             }),
         },
         {
@@ -255,7 +260,7 @@ const opts = {
                 return Array.from({ length: Y_DIVS + 1 }, (_, i) => min + i * step);
             },
             values: (u, splits) => {
-                return splits.map(split => split.toFixed(1));
+                return splits.map(split => split.toFixed(2));
             },
         },
     ],
@@ -302,8 +307,10 @@ playPauseBtn.addEventListener("click", () => {
         // Redraw immediately to trigger plugin tools if cursor is already hovering
         u.root.querySelector(".u-over").style.cursor = "crosshair";
         requestAnimationFrame(() => u.redraw(false, false));
+        window.chrome.webview.postMessage("mode:pause");
     } else {
         u.root.querySelector(".u-over").style.cursor = "default";
+        window.chrome.webview.postMessage("mode:play");
     }
 });
 
@@ -337,3 +344,7 @@ function renderLoop() {
     }
 }
 requestAnimationFrame(renderLoop);
+
+export function startGraph(){
+    isPlaying = true;
+}

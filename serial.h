@@ -26,6 +26,8 @@ private:
     uint8_t calibConstReqByte = 0x04;
     uint8_t pingByte = 0x05;
     uint8_t timeFrameSetByte = 0x06;
+    uint8_t peakDetectionByte = 0x0B;
+    uint8_t oversamplingByte = 0x0C;
 
     // RP2040 states and ports
     bool rpConnected = false;
@@ -239,8 +241,13 @@ public:
         });
 
         // Give UI access only to setSignalPref()
-        UI.setSignalPrefCallback([this](double newSignalPref) {
+        UI.setSignalPrefCallback([this](bool newSignalPref) {
             return this->setSignalPref(newSignalPref);
+        });
+
+        // Give UI access only to setMode()
+        UI.setModeCallback([this](int newMode) {
+            return this->setMode(newMode);
         });
     }
 
@@ -248,6 +255,7 @@ public:
      ~RPSerial() {
         UI.setTimeFrameCallback(nullptr); 
         UI.setSignalPrefCallback(nullptr); 
+        UI.setModeCallback(nullptr);
     }
 
     // scans for rp2040
@@ -418,19 +426,37 @@ public:
             openedTemp = true;
         }
 
-        bool ok = sendCommand(target, pref ? 0x0B : 0x0C); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
+        bool ok = sendCommand(target, pref ? peakDetectionByte : oversamplingByte); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
         if (openedTemp) CloseHandle(target);
         return ok;
     }
 
-    // stops the ADC stream and closes the serial handle
-    void stopADCstream() {
-        if (hStream != INVALID_HANDLE_VALUE) {
-            sendCommand(hStream, streamStopByte, 0);
-            CloseHandle(hStream);
-            hStream = INVALID_HANDLE_VALUE;
-            streamRXBuffer.clear();
+    // Sets the mode to oscilloscope or voltmeter
+    // mode -> 1 for oscilloscope, 2 for voltmeter and 3 for stop streaming
+    bool setMode(int mode){
+        HANDLE target = hStream;
+        bool openedTemp = false;
+
+        if (target == INVALID_HANDLE_VALUE) {
+            if (!rpConnected || rpPortName.empty()) return false;
+            target = openAndConfigureSerial(rpPortName);
+            if (target == INVALID_HANDLE_VALUE) return false;
+            setSerialTimeouts(target, 50, 100, 50);
+            openedTemp = true;
         }
+
+        uint8_t byteToSend;
+
+        switch(mode){
+            case 1: byteToSend = oscilloscopeStreamByte; break;
+            case 2: byteToSend = voltmeterStreamByte; break;
+            case 3: byteToSend = streamStopByte; break;
+            default: byteToSend = 0x01;
+        }
+
+        bool ok = sendCommand(target, byteToSend); // rp2040 expects 0x01 for oscilloscope mode, 0x02 for voltmeter mode, and 0x03 for stopping stream
+        if (openedTemp) CloseHandle(target);
+        return ok;
     }
 
 
@@ -460,16 +486,17 @@ public:
             const size_t USB_FRAME_WORDS = USB_HEADER_WORDS + USB_DATA_WORDS;
             const size_t USB_FRAME_BYTES = USB_FRAME_WORDS * sizeof(uint16_t);
 
-            // Copy safely into aligned uint16_t vector
-            std::vector<uint16_t> packet(USB_FRAME_WORDS);
-            std::memcpy(packet.data(), streamRXBuffer.data(), USB_FRAME_BYTES);
-
-            uint16_t voltageMode = packet[1];
+            uint16_t voltageMode = streamRXBuffer[2] | (streamRXBuffer[3] << 8);
 
             // handle corrupted data 
-            if (voltageMode > 1) {
+            if (voltageMode > 1 || USB_DATA_WORDS == 0) {
                 streamRXBuffer.erase(streamRXBuffer.begin());
                 continue;
+            }
+
+            if (streamRXBuffer.size() < USB_FRAME_BYTES) {
+                // Full frame hasn't arrived yet; keep bytes in streamRXBuffer and return to wait for next ReadFile
+                break;
             }
 
             // detect voltage mode changes
@@ -485,26 +512,60 @@ public:
             double gain = gains[voltageMode]; // divide by 1000 so that we get answers in volts
             double offset = offsets[voltageMode];
 
-            std::vector<float> voltArray; // stores the actual input voltages 
-            voltArray.reserve(USB_DATA_WORDS); // number of voltage points (two consicutive data are min/max pairs)
+            if(UI.isOscilloscopeMode){
+                // Copy safely into aligned uint16_t vector
+                std::vector<uint16_t> packet(USB_FRAME_WORDS);
+                std::memcpy(packet.data(), streamRXBuffer.data(), USB_FRAME_BYTES);
 
-            if(UI.graphTimeFrame > 2.0f){
-                for (int i = USB_HEADER_WORDS; i < USB_FRAME_WORDS; i++) {
-                    voltArray.push_back(static_cast<float>((packet[i] * gain + offset)));
-                }
-            } else { // When graph time fram is < 2ms, the rp2040 still sends data of 2ms (2000 total points, pairs repeated). We need to cut it down to take the first required number of data and share it with UI.
-                uint16_t stepSize = 2.0f / UI.graphTimeFrame; // step size to take data points from the 2ms data sent by rp2040
-                uint16_t requiredDataPoints = static_cast<uint16_t>(USB_DATA_WORDS / stepSize); // number of actual data points to be processed
-                for (int i = 0; i < requiredDataPoints; i++) {
-                    for(int j = 0; j < stepSize; j++){
-                        voltArray.push_back(static_cast<float>((packet[i + USB_HEADER_WORDS] * gain + offset)));
+                std::vector<float> voltArray; // stores the actual input voltages 
+                voltArray.reserve(USB_DATA_WORDS); // number of voltage points (two consicutive data are min/max pairs)
+
+                if(UI.graphTimeFrame >= 2.0f){
+                    for (int i = USB_HEADER_WORDS; i < USB_FRAME_WORDS; i++) {
+                        voltArray.push_back(static_cast<float>((packet[i] * gain + offset)));
+                    }
+                } else { // When graph time fram is < 2ms, the rp2040 still sends data of 2ms (2000 total points, pairs repeated). We need to cut it down to take the first required number of data and share it with UI.
+                    const size_t numPairs = USB_DATA_WORDS / 2; // 1000 unique samples in 2ms
+
+                    // Clamp timeFrame to a sensible minimum (e.g. at least 1 sample interval = 0.002ms)
+                    double timeFraction = std::clamp(static_cast<double>(UI.graphTimeFrame) / 2.0, 0.001, 1.0);
+                    double spanPairs = numPairs * timeFraction; // Number of unique input samples in the requested time frame
+
+                    for (size_t k = 0; k < numPairs; k++) {
+                        // Map output index k [0 .. numPairs-1] onto input pair index [0 .. spanPairs)
+                        double pos = (static_cast<double>(k) / numPairs) * spanPairs;
+                        size_t idx0 = static_cast<size_t>(pos);
+                        if (idx0 >= numPairs - 1) {
+                            idx0 = numPairs - 1;
+                        }
+                        size_t idx1 = (idx0 + 1 < numPairs) ? (idx0 + 1) : (numPairs - 1);
+                        double frac = pos - idx0;
+
+                        // Each unique sample occupies 2 words in packet (repeated pairs)
+                        double adc0 = static_cast<double>(packet[USB_HEADER_WORDS + idx0 * 2]);
+                        double adc1 = static_cast<double>(packet[USB_HEADER_WORDS + idx1 * 2]);
+
+                        double adcInterp = adc0 + frac * (adc1 - adc0);
+                        float y = static_cast<float>(adcInterp * gain + offset);
+
+                        // Push twice to preserve the UI's expected pair format
+                        voltArray.push_back(y);
+                        voltArray.push_back(y);
                     }
                 }
+
+                printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
+
+                UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
+            } else {
+                uint16_t adc = streamRXBuffer[6] | (streamRXBuffer[7] << 8);
+                float voltage = static_cast<float>((adc * gain + offset));
+                printf("Average voltage: %.2f\n", voltage);
+
+                std::ostringstream jsMessage;
+                jsMessage << "voltmeterReading:" << voltage;
+                UI.sendMessageToJS(jsMessage.str()); // send data to UI
             }
-
-            printf("Received %zu voltage points. First 2 points: %.2f, %.2f\n", USB_FRAME_WORDS-3, voltArray[0], voltArray[1]);
-
-            UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
 
             /*
             std::ostringstream jsMessage; // holds signal analytics message in a comma-saperated format

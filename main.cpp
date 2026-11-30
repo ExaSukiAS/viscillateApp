@@ -14,6 +14,7 @@ std::atomic<bool> rpConnected = false; //  flag to indicate rp2040 connection st
 std::atomic<bool> isRpInitialized = false; // flag to if rp2040 requires initialization commands to fetch gain and offset constants and start ADC streaming
 
 int main() {
+    /*
     // attach terminal (ONLY FOR DEBUGGING PURPOSES, REMOVE FOR RELEASE)
     if (AllocConsole()) {
         FILE* fp = nullptr;
@@ -24,6 +25,7 @@ int main() {
         std::cout.clear();
         std::cerr.clear();
     }
+    */
     
     std::thread serialThread([]() { 
         while (isAppRunning) {
@@ -83,7 +85,7 @@ int main() {
     
     isAppRunning = false; // Window was closed, tell the thread to stop looping
 
-    serial.stopADCstream();
+    serial.setMode(3);
 
     // wait for the threads to exit the loop
     if (serialThread.joinable()) serialThread.join();

@@ -1,5 +1,5 @@
-import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, navitageToPage, changeSignalPref } from "/DOMelementFuncs.js";
-import { appendGraphData } from "./graph.js"; // IMPORT THE NEW FUNCTION
+import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navitageToPage, changeSignalPref, manipulatePlayPauseButtonState } from "/DOMelementFuncs.js";
+import { appendGraphData, startGraph } from "./graph.js"; // IMPORT THE NEW FUNCTION
 
 let sharedFloatView = null;
 let currentPage = "oscilloscope";
@@ -30,6 +30,11 @@ window.chrome.webview.addEventListener('message', (e) => {
         } else if(cmdType == "signalAnalytics"){
             const [currentVoltage, Vmax, Vmin, Vpp, Vrms, freq, periodMS, dutyCycle] = strParts[1].split(",");
             updateSignalAnalytics(currentVoltage, Vmax, Vmin, Vpp, Vrms, freq, periodMS, dutyCycle);
+        } else if (cmdType == "voltmeterReading"){
+            const val = Number(strParts[1]);
+            const voltage = Number.isFinite(val) ? val.toFixed(2) : '0.00';
+
+            updateVoltmeterReading(voltage);
         }
     }
 });
@@ -43,10 +48,15 @@ window.addEventListener('DOMContentLoaded', () => {
 document.querySelector("#modeOss").addEventListener('click', () => {
     currentPage = "oscilloscope";
     navitageToPage(currentPage);
+    window.chrome.webview.postMessage("mode:oscilloscope");
+    manipulatePlayPauseButtonState(true);
+    startGraph();
 });
 document.querySelector("#modeVolt").addEventListener('click', () => {
     currentPage = "voltmeter";
     navitageToPage(currentPage);
+    window.chrome.webview.postMessage("mode:voltmeter");
+    manipulatePlayPauseButtonState(true);
 });
 
 // Add event listeners for signal preference buttons

@@ -34,8 +34,10 @@ private:
     const size_t maxSamplesPerSharedBuffer = 280000; // max samples the shared memory buffer can hold
     std::chrono::steady_clock::time_point lastSyncTime; // last time when JS was notified about buffer through IPC
 
+    // UIhandler has access to these functions from serial.h
     std::function<bool(double)> setTimeFrame;
-    std::function<bool(double)> setSignalPref;
+    std::function<bool(bool)> setSignalPref;
+    std::function<bool(int)> setMode;
 
     // windows message queues for sending IPC messages to JS from outside main thread
     #define WM_SCOPE_SYNC (WM_USER + 1)
@@ -211,6 +213,22 @@ private:
             } else if(pref == L"peak"){
                 setSignalPref(1); // 1 for peak detection mode
             }
+        } else if (msgParts[0] == L"mode"){
+            // Handle mode update
+            std::wstring mode = msgParts[1];
+            std::cout << "[UIhandler] Signal preference updated to: " << std::string(mode.begin(), mode.end()) << std::endl;
+
+            if(mode == L"oscilloscope"){
+                setMode(1); 
+                isOscilloscopeMode = true;
+            } else if(mode == L"voltmeter"){
+                setMode(2); 
+                isOscilloscopeMode = false;
+            } else if(mode == L"pause"){
+                setMode(3); 
+            } else if(mode == L"play"){
+                setMode(isOscilloscopeMode ? 1 : 2); // update with the current active mode in UI
+            }
         }
     }
 
@@ -223,6 +241,8 @@ public:
     float graphVoltageOffset = 0.0f; // in volts
 
     const int maxPointsPerGraphFrame = 1000; // max number of points on a single frame of the graph
+
+    bool isOscilloscopeMode = true; // true -> oscilloscope mode, false -> voltmeter mode
 
     UIhandler() {}
 
@@ -326,7 +346,11 @@ public:
     }
 
     // Sets the callback function for updating the signal preference
-    void setSignalPrefCallback(std::function<bool(double)> callback) {
+    void setSignalPrefCallback(std::function<bool(bool)> callback) {
         setSignalPref = callback;
+    }
+
+    void setModeCallback(std::function<bool(int)> callback){
+        setMode = callback;
     }
 };

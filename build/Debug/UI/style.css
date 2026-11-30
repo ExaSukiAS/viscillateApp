@@ -94,7 +94,8 @@ body {
   min-height: 0;
 }
 .main-oscilloscope .left .graphContainer {
-  padding-right: 8px;
+  padding-right: 6px;
+  padding-left: 4px;
   height: 100%;
   border: 2px solid rgba(128, 170, 255, 0.5215686275);
   border-radius: 10px;
@@ -266,7 +267,7 @@ body {
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   color: #f8f9fa;
-  font-size: 156px;
+  font-size: 200px;
 }
 .main-voltmeter .voltmeter-voltage.inactive {
   color: #262626;

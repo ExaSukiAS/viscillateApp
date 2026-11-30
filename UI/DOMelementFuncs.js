@@ -53,6 +53,26 @@ export function handlePlayPauseBtnClick() {
     return isPlaying;
 }
 
+// Manipulates the state of play-pause button internally without any user click
+export function manipulatePlayPauseButtonState(state){
+    isPlaying = state;
+    const btnElement = document.querySelector('.playPauseBtn');
+    if(isPlaying){
+        btnElement.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
+                <path d="M520-200v-560h240v560H520Zm-320 0v-560h240v560H200Zm400-80h80v-400h-80v400Zm-320 0h80v-400h-80v400Zm0-400v400-400Zm320 0v400-400Z"/>
+            </svg>
+            Pause`;
+    } else {
+        btnElement.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
+                <path d="M320-200v-560l440 280-440 280Zm80-280Zm0 134 210-134-210-134v268Z" />
+            </svg>
+            Play`;
+    }
+    return isPlaying;
+}
+
 export function togglePlayPauseBtnActivation(newState){
     const btnElement = document.querySelector('.playPauseBtn');
     if(newState){
@@ -95,6 +115,10 @@ export function updateSignalAnalytics(currentVoltage, Vmax, Vmin, Vpp, Vrms, fre
         periodElement.innerHTML = `Period: ${formatTwoDecimals(periodMS)}ms`;
         voltageElement.innerHTML = `Voltage: ${formatTwoDecimals(currentVoltage)}V`;
     }
+}
+
+export function updateVoltmeterReading(voltage){
+    document.querySelector(".voltmeter-voltage").innerHTML = `${voltage}V`;
 }
 
 export function navitageToPage(page){
