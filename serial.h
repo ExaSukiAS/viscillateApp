@@ -7,10 +7,9 @@
 #include <regex>
 #include <cstdint>
 #include "UIhandler.h"
-#include <cmath>
 #include <algorithm>
 #include <iomanip>
-#include <cstdlib>
+#include <chrono>
 
 #pragma comment(lib, "setupapi.lib")
 
@@ -41,6 +40,10 @@ private:
 
     const unsigned int ADCsamplingRate = 500000; // 500ksps ADC sampling rate
     std::vector<float> residueSamples;
+
+    std::chrono::steady_clock::time_point last_analytics_update_time; // last time when JS was notified about signal analytics
+
+    float min_volt, max_volt, period_ms, duty_cycle,  frequency, vpp; // signal analytics variables
 
     // Builds and writes a strict 9-byte little-endian packet sent to the rp2040: [cmd, b0, b1, b2, b3, b4, b5, b6, b7]
     bool sendCommand(HANDLE hSerial, uint8_t cmd, double payload = 0) {
@@ -456,11 +459,25 @@ public:
 
         bool ok = sendCommand(target, byteToSend); // rp2040 expects 0x01 for oscilloscope mode, 0x02 for voltmeter mode, and 0x03 for stopping stream
         if (openedTemp) CloseHandle(target);
+
+        if(mode == 3){ // Update the UI with the latest signal analytics data for the latest frame
+            std::ostringstream jsMessage;
+            jsMessage << "signalAnalytics:"
+                    << max_volt << ","
+                    << min_volt << ","
+                    << vpp << ","
+                    << frequency << ","
+                    << period_ms << ","
+                    << duty_cycle;
+
+            UI.sendMessageToJS(jsMessage.str());
+        }
+
         return ok;
     }
 
 
-    const size_t USB_HEADER_WORDS = 3; // [0]=0x1388, [1]=voltageMode, [2]=number of data words
+    const size_t USB_HEADER_WORDS = 9; // [0]=0x1388, [1]=voltageMode, [2]=min_adc, [3]=max_adc, [4&5]=time period, [6&7]=duty cycle, [8]=number of data words
 
     // Reads available data from RP2040. Intended to be called rapidly in a while loop
     void readADCChunkToSharedBuffer(bool& modeChanged, uint8_t& newMode) {
@@ -490,7 +507,7 @@ public:
                 continue;
             }
 
-            const size_t USB_DATA_WORDS = streamRXBuffer[4] | (streamRXBuffer[5] << 8);
+            const size_t USB_DATA_WORDS = streamRXBuffer[16] | (streamRXBuffer[17] << 8);
             const size_t USB_FRAME_WORDS = USB_HEADER_WORDS + USB_DATA_WORDS;
             const size_t USB_FRAME_BYTES = USB_FRAME_WORDS * sizeof(uint16_t);
 
@@ -517,6 +534,17 @@ public:
             // fetch correct gains and offsets
             double gain = gains[voltageMode]; // divide by 1000 so that we get answers in volts
             double offset = offsets[voltageMode];
+
+            // retrive signal analytics
+            min_volt = (streamRXBuffer[4] | (streamRXBuffer[5] << 8)) * gain + offset;
+            max_volt = (streamRXBuffer[6] | (streamRXBuffer[7] << 8)) * gain + offset;
+            float period_us  = 0.0f;
+            duty_cycle = 0.0f;
+            memcpy(&period_us,  &streamRXBuffer[8],  sizeof(float));
+            memcpy(&duty_cycle, &streamRXBuffer[12], sizeof(float));
+            period_ms = period_us / 1000.0f;
+            frequency = 1000.0f / period_ms;
+            vpp = max_volt - min_volt;
 
             if(UI.isOscilloscopeMode){
                 // Copy safely into aligned uint16_t vector
@@ -573,20 +601,24 @@ public:
                 UI.sendMessageToJS(jsMessage.str()); // send data to UI
             }
 
-            /*
-            std::ostringstream jsMessage; // holds signal analytics message in a comma-saperated format
-            jsMessage << "signalAnalytics:"
-                        << currentVoltage << ","
-                        << Vmax << ","
-                        << Vmin << ","
-                        << Vpp << ","
-                        << Vrms << ","
-                        << freq << ","
-                        << periodMS << ","
-                        << dutyCycle;
 
-            UI.sendMessageToJS(jsMessage.str());
-            */
+            auto now = std::chrono::steady_clock::now();
+            auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_analytics_update_time).count();
+            if (elapsedMs >= 100) { // update as 10Hz
+                last_analytics_update_time = now;
+                std::ostringstream jsMessage;
+                jsMessage << "signalAnalytics:"
+                        << max_volt << ","
+                        << min_volt << ","
+                        << vpp << ","
+                        << frequency << ","
+                        << period_ms << ","
+                        << duty_cycle;
+
+                UI.sendMessageToJS(jsMessage.str());
+            }
+
+            
 
             streamRXBuffer.erase(streamRXBuffer.begin(), streamRXBuffer.begin() + USB_FRAME_BYTES); // Remove consumed frame from RX buffer
             prevVoltageMode = voltageMode;

@@ -28,8 +28,8 @@ window.chrome.webview.addEventListener('message', (e) => {
         } else if (cmdType == "mode"){
             changeVoltageMode(strParts[1]);
         } else if(cmdType == "signalAnalytics"){
-            const [currentVoltage, Vmax, Vmin, Vpp, Vrms, freq, periodMS, dutyCycle] = strParts[1].split(",");
-            updateSignalAnalytics(currentVoltage, Vmax, Vmin, Vpp, Vrms, freq, periodMS, dutyCycle);
+            const [Vmax, Vmin, Vpp, freq, periodMS, dutyCycle] = strParts[1].split(",");
+            updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle);
         } else if (cmdType == "voltmeterReading"){
             const val = Number(strParts[1]);
             const voltage = Number.isFinite(val) ? val.toFixed(2) : '0.00';

@@ -90,31 +90,105 @@ export function toggleSignalAnalyticsChanging(toggle){
     }
 }
 
-export function updateSignalAnalytics(currentVoltage, Vmax, Vmin, Vpp, Vrms, freq, periodMS, dutyCycle){
-    if(isGraphPlaying){
-        const VppElement = document.querySelector('#Vpp');
-        const VrmsElement = document.querySelector('#Vrms');
-        const VmaxElement = document.querySelector('#Vmax');
-        const VminElement = document.querySelector('#Vmin');
-        const freqElement = document.querySelector('#freq');
-        const dutyElement = document.querySelector('#duty');
-        const periodElement = document.querySelector('#timePeriod');
-        const voltageElement = document.querySelector('#voltage');
+const UNIT_SCALES = {
+    voltage: {
+        defaultIndex: 1, // 'V'
+        units: [
+            { factor: 1e-3, label: 'mV' },
+            { factor: 1,    label: 'V'  },
+        ],
+    },
+    frequency: {
+        defaultIndex: 0, // 'Hz'
+        units: [
+            { factor: 1,   label: 'Hz'  },
+            { factor: 1e3, label: 'kHz' },
+        ],
+    },
+    time: {
+        defaultIndex: 1, // 'ms'
+        units: [
+            { factor: 1e-6, label: 'µs' },
+            { factor: 1e-3, label: 'ms' },
+        ],
+    },
+};
 
-        const formatTwoDecimals = (value) => {
-            const numericValue = Number(value);
-            return Number.isFinite(numericValue) ? numericValue.toFixed(2) : '0.00';
-        };
+function getDecimalPlaces(absScaled) {
+    if (absScaled >= 100) return 1;
+    if (absScaled >= 10)  return 2;
+    return 3;
+}
 
-        VppElement.innerHTML = `Vpp: ${formatTwoDecimals(Vpp)}V`;
-        VrmsElement.innerHTML = `Vrms: ${formatTwoDecimals(Vrms)}V`;
-        VmaxElement.innerHTML = `Vmax: ${formatTwoDecimals(Vmax)}V`;
-        VminElement.innerHTML = `Vmin: ${formatTwoDecimals(Vmin)}V`;
-        freqElement.innerHTML = `Freq: ${formatTwoDecimals(freq)}Hz`;
-        dutyElement.innerHTML = `Duty: ${formatTwoDecimals(dutyCycle)}%`;
-        periodElement.innerHTML = `Period: ${formatTwoDecimals(periodMS)}ms`;
-        voltageElement.innerHTML = `Voltage: ${formatTwoDecimals(currentVoltage)}V`;
+function formatSI(value, scaleConfig, { allowNegative = true } = {}) {
+    const num = Number(value);
+    if (!Number.isFinite(num) || (!allowNegative && num < 0)) {
+        return '---';
     }
+
+    const { units, defaultIndex } = scaleConfig;
+    const absNum = Math.abs(num);
+
+    // Zero or values smaller than 0.0005 of the smallest unit display as 0.000 in the base unit
+    if (absNum === 0 || absNum < units[0].factor * 5e-4) {
+        return `0.000 ${units[defaultIndex].label}`;
+    }
+
+    // Pick the largest matching unit
+    let idx = 0;
+    for (let i = units.length - 1; i >= 0; i--) {
+        if (absNum >= units[i].factor) {
+            idx = i;
+            break;
+        }
+    }
+
+    let scaled = num / units[idx].factor;
+    let decimals = getDecimalPlaces(Math.abs(scaled));
+
+    // Roll over to the next unit if rounding pushes the value to 1000 (e.g., 999.96 mV -> 1.000 V)
+    if (Math.abs(Number(scaled.toFixed(decimals))) >= 1000 && idx < units.length - 1) {
+        idx += 1;
+        scaled = num / units[idx].factor;
+        decimals = getDecimalPlaces(Math.abs(scaled));
+    }
+
+    return `${scaled.toFixed(decimals)} ${units[idx].label}`;
+}
+
+function formatDutyCycle(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num) || num < 0) return '---';
+    return `${num.toFixed(2)}%`;
+}
+
+let analyticsElements = null;
+function getAnalyticsElements() {
+    if (!analyticsElements) {
+        analyticsElements = {
+            vpp:    document.querySelector('#Vpp'),
+            vmax:   document.querySelector('#Vmax'),
+            vmin:   document.querySelector('#Vmin'),
+            freq:   document.querySelector('#freq'),
+            duty:   document.querySelector('#duty'),
+            period: document.querySelector('#timePeriod'),
+        };
+    }
+    return analyticsElements;
+}
+
+export function updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle) {
+    if (!isGraphPlaying) return;
+
+    const el = getAnalyticsElements();
+    const periodSeconds = Number(periodMS) / 1000;
+
+    if (el.vpp)    el.vpp.textContent    = `Vpp: ${formatSI(Vpp, UNIT_SCALES.voltage, { allowNegative: false })}`;
+    if (el.vmax)   el.vmax.textContent   = `Vmax: ${formatSI(Vmax, UNIT_SCALES.voltage)}`;
+    if (el.vmin)   el.vmin.textContent   = `Vmin: ${formatSI(Vmin, UNIT_SCALES.voltage)}`;
+    if (el.freq)   el.freq.textContent   = `Freq: ${formatSI(freq, UNIT_SCALES.frequency, { allowNegative: false })}`;
+    if (el.duty)   el.duty.textContent   = `Duty: ${formatDutyCycle(dutyCycle)}`;
+    if (el.period) el.period.textContent = `Period: ${formatSI(periodSeconds, UNIT_SCALES.time, { allowNegative: false })}`;
 }
 
 export function updateVoltmeterReading(voltage){
