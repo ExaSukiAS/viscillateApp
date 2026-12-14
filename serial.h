@@ -38,7 +38,6 @@ private:
     uint8_t prevVoltageMode; // to keep track of voltage mode change
     bool isFirstMode = true; // becomes false when the initial voltage mode data is sent to the UI
 
-    const unsigned int ADCsamplingRate = 500000; // 500ksps ADC sampling rate
     std::vector<float> residueSamples;
 
     std::chrono::steady_clock::time_point last_analytics_update_time; // last time when JS was notified about signal analytics
@@ -554,7 +553,7 @@ public:
                 std::vector<float> voltArray; // stores the actual input voltages 
                 voltArray.reserve(USB_DATA_WORDS); // number of voltage points (two consicutive data are min/max pairs)
 
-                if(UI.graphTimeFrame >= 2.0f){
+                if(UI.graphTimeFrame >= 0.5f){
                     for (int i = USB_HEADER_WORDS; i < USB_FRAME_WORDS; i++) {
                         voltArray.push_back(static_cast<float>((packet[i] * gain + offset)));
                     }
@@ -592,9 +591,9 @@ public:
 
                 UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
             } else {
-                uint16_t adc = streamRXBuffer[6] | (streamRXBuffer[7] << 8);
+                uint16_t adc = streamRXBuffer[18] | (streamRXBuffer[19] << 8);
                 float voltage = static_cast<float>((adc * gain + offset));
-                //printf("Average voltage: %.2f\n", voltage);
+                // printf("Average voltage: %.2f\n", voltage);
 
                 std::ostringstream jsMessage;
                 jsMessage << "voltmeterReading:" << voltage;

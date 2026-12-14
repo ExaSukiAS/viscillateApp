@@ -14,8 +14,9 @@ std::atomic<bool> rpConnected = false; //  flag to indicate rp2040 connection st
 std::atomic<bool> isRpInitialized = false; // flag to if rp2040 requires initialization commands to fetch gain and offset constants and start ADC streaming
 
 int main() {
-    /*
+    
     // attach terminal (ONLY FOR DEBUGGING PURPOSES, REMOVE FOR RELEASE)
+    /*
     if (AllocConsole()) {
         FILE* fp = nullptr;
         freopen_s(&fp, "CONOUT$", "w", stdout);
@@ -25,7 +26,8 @@ int main() {
         std::cout.clear();
         std::cerr.clear();
     }
-    */
+        */
+    
     
     std::thread serialThread([]() { 
         while (isAppRunning) {

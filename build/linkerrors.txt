@@ -1,11 +1,8 @@
 ================================================================================
 Linker Errors
-Generated: 2026-10-13T04:45:56.783Z
-Total Errors: 2
+Generated: 2026-12-14T07:08:04.914Z
+Total Errors: 1
 ================================================================================
 
-[LNK2019] (MSVC)
-unresolved external symbol WinMain referenced in function "int __cdecl invoke_main(void)" (?invoke_main@@YAHXZ) [C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\viscillateApp.vcxproj]
-
-[LNK1120] (MSVC)
-1 unresolved externals [C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\viscillateApp.vcxproj]
+[LNK1168] (MSVC)
+cannot open C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe for writing [C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\viscillateApp.vcxproj]

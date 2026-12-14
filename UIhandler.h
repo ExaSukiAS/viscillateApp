@@ -32,7 +32,6 @@ private:
 
     size_t currentFloatOffset = 0; 
     const size_t maxSamplesPerSharedBuffer = 280000; // max samples the shared memory buffer can hold
-    std::chrono::steady_clock::time_point lastSyncTime; // last time when JS was notified about buffer through IPC
 
     // UIhandler has access to these functions from serial.h
     std::function<bool(double)> setTimeFrame;
@@ -309,14 +308,8 @@ public:
         memcpy(JSsharedBuffer + byteOffset, samples, count * sizeof(float));
         currentFloatOffset += count;
 
-        auto now = std::chrono::steady_clock::now();
-        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - lastSyncTime).count();
-
-        if (elapsedMs >= 17) { // roughly 60Hz
-            // Send starting offset in wParam and count in lParam
-            PostMessageW(hWnd, WM_SCOPE_SYNC, static_cast<WPARAM>(writeOffset), static_cast<LPARAM>(count)); 
-            lastSyncTime = now;
-        }
+        // Send starting offset in wParam and count in lParam
+        PostMessageW(hWnd, WM_SCOPE_SYNC, static_cast<WPARAM>(writeOffset), static_cast<LPARAM>(count)); 
     }
 
     // Sends a wide string to JavaScript
