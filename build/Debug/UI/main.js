@@ -4,10 +4,64 @@ import { appendGraphData, startGraph } from "./graph.js"; // IMPORT THE NEW FUNC
 let sharedFloatView = null;
 let currentPage = "oscilloscope";
 
+// --- 30 FPS render throttle state (coalesces contiguous shared-buffer slices) ---
+const TARGET_FRAME_MS = 30; // ~30 FPS on 60Hz VSync (30ms avoids 33.3ms VSync jitter dropping to 20 FPS)
+let pendingSlices = [];
+let pendingTotalSamples = 0;
+let lastRenderTime = 0;
+
+function enqueueSyncSlice(start, count) {
+    if (!sharedFloatView || count <= 0) return;
+
+    // Safety guard: if the window was minimized (rAF paused) and C++ is about to wrap/overwrite
+    // the 280k shared buffer, drop stale unseen slices so we never read overwritten memory.
+    if (pendingTotalSamples + count > sharedFloatView.length) {
+        pendingSlices = [];
+        pendingTotalSamples = 0;
+    }
+
+    const last = pendingSlices[pendingSlices.length - 1];
+    if (last && last.start + last.count === start) {
+        // Contiguous in sharedFloatView -> merge into one slice without losing any samples
+        last.count += count;
+    } else {
+        // First slice or C++ wrapped back to index 0
+        pendingSlices.push({ start, count });
+    }
+    pendingTotalSamples += count;
+}
+
+function clearPendingSlices() {
+    pendingSlices = [];
+    pendingTotalSamples = 0;
+}
+
+function renderLoop(now) {
+    requestAnimationFrame(renderLoop);
+
+    if (pendingSlices.length === 0 || (now - lastRenderTime) < TARGET_FRAME_MS) {
+        return;
+    }
+
+    lastRenderTime = now;
+
+    const slices = pendingSlices;
+    pendingSlices = [];
+    pendingTotalSamples = 0;
+
+    for (let i = 0; i < slices.length; i++) {
+        appendGraphData(sharedFloatView, slices[i].start, slices[i].count);
+    }
+}
+
+requestAnimationFrame(renderLoop);
+// -------------------------------------------------------------------------------
+
 // Capture the memory when C++ posts it after the handshake
 window.chrome.webview.addEventListener('sharedbufferreceived', (e) => {
     const rawBuffer = e.getBuffer();
     sharedFloatView = new Float32Array(rawBuffer);
+    clearPendingSlices();
     console.log(`Oscilloscope buffer linked. Capacity: ${sharedFloatView.length} samples.`);
 });
 
@@ -20,7 +74,9 @@ window.chrome.webview.addEventListener('message', (e) => {
         if (cmdType == "sync" && sharedFloatView){
             const startIndex = parseInt(strParts[1], 10);
             const amount = parseInt(strParts[2], 10);
-            appendGraphData(sharedFloatView, startIndex, amount); // Push directly to the graph buffer
+            if (Number.isFinite(startIndex) && Number.isFinite(amount) && amount > 0) {
+                enqueueSyncSlice(startIndex, amount); // Queue/merge; renderLoop flushes at ~30 FPS
+            }
         } else if (cmdType == "connState"){
             changeConnState(strParts[1] == "true" ? true : false);
             togglePlayPauseBtnActivation(strParts[1] == "true" ? true : false);
@@ -47,6 +103,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // Add event listeners for page navigation buttons
 document.querySelector("#modeOss").addEventListener('click', () => {
     currentPage = "oscilloscope";
+    clearPendingSlices();
     navitageToPage(currentPage);
     window.chrome.webview.postMessage("mode:oscilloscope");
     manipulatePlayPauseButtonState(true);
@@ -54,6 +111,7 @@ document.querySelector("#modeOss").addEventListener('click', () => {
 });
 document.querySelector("#modeVolt").addEventListener('click', () => {
     currentPage = "voltmeter";
+    clearPendingSlices();
     navitageToPage(currentPage);
     window.chrome.webview.postMessage("mode:voltmeter");
     manipulatePlayPauseButtonState(true);
