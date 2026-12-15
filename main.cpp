@@ -70,8 +70,8 @@ int main() {
                     if (modeChanged) UI.sendMessageToJS("mode:" + std::to_string(newMode));
                 } else {
                     // Initialize RP2040 by fetching gain and offset constants, 
-                    // requesting ADC stream, and setting initial time frame to 100ms and signal preference to peak detection mode (1)
-                    if(serial.updateGainsAndOffsets() && serial.requestADCstream() && serial.setTimeFrame(UI.graphTimeFrame) && serial.setSignalPref(1)){
+                    // requesting ADC stream, and setting initial time frame to 100ms and signal preference to oversampling mode (0)
+                    if(serial.updateGainsAndOffsets() && serial.requestADCstream() && serial.setTimeFrame(UI.graphTimeFrame) && serial.setSignalPref(UI.currentSignalPref)){
                         isRpInitialized = true;
                     } else {
                         Sleep(10);

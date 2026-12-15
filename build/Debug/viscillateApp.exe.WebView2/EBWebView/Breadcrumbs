@@ -1,125 +1,10 @@
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:21 Widget Closed: TooltipAura
-0:00:22 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
 0:00:00 Tab1 StartNav2 #typed
 0:00:00 Tab1 FinishNav1
 0:00:00 Tab1 PageLoad
 0:00:02 Tab1 FinishNav2
 0:00:02 Tab1 PageLoad
-0:00:22 Widget Closed: TooltipAura
-0:01:17 Widget Closed: TooltipAura
-0:01:26 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:05 Widget Closed: TooltipAura
-0:00:59 Widget Closed: TooltipAura
-0:01:40 Widget Closed: TooltipAura
-0:02:15 Microsoft.Shutdown.OnWindowClosing
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:18 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:05 Widget Closed: TooltipAura
-0:00:16 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:58 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:10 Widget Closed: TooltipAura
-0:00:36 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:03 Widget Closed: TooltipAura
-0:00:21 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:12 Microsoft.Shutdown.OnWindowClosing
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.BrowserList.AddBrowser
-0:00:00 Browser1 Insert active Tab1 at 0
-0:00:00 Tab1 StartNav1 #auto_toplevel
-0:00:00 Tab1 StartNav2 #typed
-0:00:00 Tab1 FinishNav1
-0:00:00 Tab1 PageLoad
-0:00:02 Tab1 FinishNav2
-0:00:02 Tab1 PageLoad
-0:00:10 Widget Closed: TooltipAura
-0:02:24 Microsoft.Shutdown.OnWindowClosing
+0:00:13 Widget Closed: TooltipAura
+0:00:17 Microsoft.Shutdown.OnWindowClosing
 0:00:00 Startup
 0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
 0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
@@ -143,5 +28,35 @@
 0:00:00 Tab1 PageLoad
 0:00:02 Tab1 FinishNav2
 0:00:02 Tab1 PageLoad
-0:00:05 Widget Closed: TooltipAura
-0:00:14 Microsoft.Shutdown.OnWindowClosing
+0:00:15 Widget Closed: TooltipAura
+0:00:38 Widget Closed: TooltipAura
+0:00:46 Widget Closed: TooltipAura
+0:00:58 Microsoft.Shutdown.OnWindowClosing
+0:00:00 Startup
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
+0:00:00 Microsoft.BrowserList.AddBrowser
+0:00:00 Browser1 Insert active Tab1 at 0
+0:00:00 Tab1 StartNav1 #auto_toplevel
+0:00:00 Tab1 StartNav2 #typed
+0:00:00 Tab1 FinishNav1
+0:00:00 Tab1 PageLoad
+0:00:02 Tab1 FinishNav2
+0:00:02 Tab1 PageLoad
+0:00:14 Reload
+0:00:14 Tab1 StartNav3 #reload
+0:00:16 Tab1 FinishNav3
+0:00:16 Tab1 PageLoad
+0:00:19 Microsoft.Shutdown.OnWindowClosing
+0:00:00 Startup
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
+0:00:00 Microsoft.BrowserList.AddBrowser
+0:00:00 Browser1 Insert active Tab1 at 0
+0:00:00 Tab1 StartNav1 #auto_toplevel
+0:00:00 Tab1 StartNav2 #typed
+0:00:00 Tab1 FinishNav1
+0:00:00 Tab1 PageLoad
+0:00:02 Tab1 FinishNav2
+0:00:02 Tab1 PageLoad
+0:00:34 Microsoft.Shutdown.OnWindowClosing

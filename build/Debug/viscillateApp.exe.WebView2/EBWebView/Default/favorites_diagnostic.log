@@ -3565,3 +3565,283 @@
 2026-12-14 07:25:45.911: [INFO] BookmarksLoadDropped droppedNodes=0
 2026-12-14 07:25:45.911: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
 2026-12-14 07:26:00.857: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 11:32:51.771: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 11:32:51.771: [INFO] Profiles total count: 1
+2026-12-14 11:32:51.771: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T07:25:50.212Z
+2026-12-14 11:32:51.771: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 11:32:51.771: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T07:25:50.212Z
+2026-12-14 11:32:51.771: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 11:32:51.771: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 11:32:51.771: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 11:32:51.771: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 11:54:47.611: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 11:56:47.227: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 11:56:47.227: [INFO] Profiles total count: 1
+2026-12-14 11:56:47.227: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T11:52:43.728Z
+2026-12-14 11:56:47.227: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 11:56:47.227: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T11:52:43.728Z
+2026-12-14 11:56:47.227: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 11:56:47.227: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 11:56:47.227: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 11:56:47.227: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:04:59.318: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:05:03.728: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:05:03.728: [INFO] Profiles total count: 1
+2026-12-14 12:05:03.728: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:02:29.348Z
+2026-12-14 12:05:03.728: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:05:03.728: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:02:29.348Z
+2026-12-14 12:05:03.728: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:05:03.728: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:05:03.728: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:05:03.728: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:05:22.370: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:06:40.026: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:06:40.026: [INFO] Profiles total count: 1
+2026-12-14 12:06:40.026: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:05:09.149Z
+2026-12-14 12:06:40.026: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:06:40.026: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:05:09.149Z
+2026-12-14 12:06:40.026: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:06:40.026: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:06:40.026: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:06:40.026: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:07:01.448: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:07:08.987: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:07:08.987: [INFO] Profiles total count: 1
+2026-12-14 12:07:08.987: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:06:45.933Z
+2026-12-14 12:07:08.987: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:07:08.987: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:06:45.933Z
+2026-12-14 12:07:08.987: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:07:08.987: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:07:08.987: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:07:08.987: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:09:35.161: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:18:52.919: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:18:52.919: [INFO] Profiles total count: 1
+2026-12-14 12:18:52.920: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:07:13.269Z
+2026-12-14 12:18:52.920: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:18:52.920: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:07:13.269Z
+2026-12-14 12:18:52.920: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:18:52.920: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:18:52.920: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:18:52.920: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:19:11.838: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:44:12.141: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:44:12.141: [INFO] Profiles total count: 1
+2026-12-14 12:44:12.141: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:07:13.269Z
+2026-12-14 12:44:12.141: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:44:12.141: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:07:13.269Z
+2026-12-14 12:44:12.141: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:44:12.141: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:44:12.141: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:44:12.141: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:44:47.262: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:46:48.803: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:46:48.803: [INFO] Profiles total count: 1
+2026-12-14 12:46:48.803: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:44:16.115Z
+2026-12-14 12:46:48.803: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:46:48.803: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:44:16.115Z
+2026-12-14 12:46:48.803: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:46:48.803: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:46:48.803: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:46:48.803: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:47:24.655: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:48:05.306: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:48:05.306: [INFO] Profiles total count: 1
+2026-12-14 12:48:05.306: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:47:16.463Z
+2026-12-14 12:48:05.306: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-14 12:48:05.306: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:47:16.463Z
+2026-12-14 12:48:05.306: [INFO] OnDoneLoading sync enabled: 0
+2026-12-14 12:48:05.306: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-14 12:48:05.306: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-14 12:48:05.306: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-14 12:57:44.064: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:39:47.757: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:39:47.757: [INFO] Profiles total count: 1
+2026-12-15 10:39:47.757: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:56:33.712Z
+2026-12-15 10:39:47.757: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:39:47.757: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-14T12:56:33.712Z
+2026-12-15 10:39:47.757: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:39:47.757: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:39:47.757: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:39:47.757: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:40:10.072: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:42:36.529: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:42:36.529: [INFO] Profiles total count: 1
+2026-12-15 10:42:36.529: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:39:54.945Z
+2026-12-15 10:42:36.529: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:42:36.529: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:39:54.945Z
+2026-12-15 10:42:36.529: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:42:36.529: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:42:36.529: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:42:36.529: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:42:41.193: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:48:39.935: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:48:39.935: [INFO] Profiles total count: 1
+2026-12-15 10:48:39.935: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:48:39.935: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:48:39.935: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:48:39.935: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:48:39.935: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:48:39.935: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:48:39.935: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:48:46.613: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:49:34.158: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:49:34.158: [INFO] Profiles total count: 1
+2026-12-15 10:49:34.158: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:49:34.158: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:49:34.158: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:49:34.158: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:49:34.158: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:49:34.158: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:49:34.158: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:49:38.931: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:50:13.752: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:50:13.752: [INFO] Profiles total count: 1
+2026-12-15 10:50:13.752: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:50:13.752: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:50:13.752: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:42:39.854Z
+2026-12-15 10:50:13.752: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:50:13.752: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:50:13.752: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:50:13.752: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:50:59.205: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:51:22.085: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:51:22.085: [INFO] Profiles total count: 1
+2026-12-15 10:51:22.085: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:50:24.293Z
+2026-12-15 10:51:22.085: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:51:22.085: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:50:24.293Z
+2026-12-15 10:51:22.085: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:51:22.085: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:51:22.085: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:51:22.085: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:51:51.452: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:52:21.130: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:52:21.130: [INFO] Profiles total count: 1
+2026-12-15 10:52:21.130: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:51:41.629Z
+2026-12-15 10:52:21.130: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:52:21.130: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:51:41.629Z
+2026-12-15 10:52:21.130: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:52:21.130: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:52:21.130: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:52:21.130: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:53:14.593: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:53:23.037: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:53:23.037: [INFO] Profiles total count: 1
+2026-12-15 10:53:23.037: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:52:33.984Z
+2026-12-15 10:53:23.037: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:53:23.037: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:52:33.984Z
+2026-12-15 10:53:23.037: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:53:23.037: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:53:23.037: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:53:23.037: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:59:24.286: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 10:59:27.181: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:59:27.181: [INFO] Profiles total count: 1
+2026-12-15 10:59:27.181: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:12.850Z
+2026-12-15 10:59:27.181: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 10:59:27.181: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:12.850Z
+2026-12-15 10:59:27.181: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 10:59:27.181: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 10:59:27.181: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 10:59:27.181: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:00:32.490: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:01:24.383: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:01:24.383: [INFO] Profiles total count: 1
+2026-12-15 11:01:24.383: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:01:24.383: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:01:24.383: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:01:24.383: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:01:24.383: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:01:24.383: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:01:24.383: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:01:34.050: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:01:57.557: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:01:57.557: [INFO] Profiles total count: 1
+2026-12-15 11:01:57.557: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:01:57.557: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:01:57.557: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:01:57.557: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:01:57.557: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:01:57.557: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:01:57.557: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:02:17.956: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:02:43.674: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:02:43.674: [INFO] Profiles total count: 1
+2026-12-15 11:02:43.674: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:02:43.674: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:02:43.674: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:02:43.674: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:02:43.674: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:02:43.674: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:02:43.674: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:02:51.191: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:03:00.763: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:03:00.763: [INFO] Profiles total count: 1
+2026-12-15 11:03:00.763: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:03:00.763: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:03:00.763: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T10:59:34.897Z
+2026-12-15 11:03:00.763: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:03:00.763: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:03:00.763: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:03:00.763: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:03:21.966: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:07:50.153: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:07:50.153: [INFO] Profiles total count: 1
+2026-12-15 11:07:50.153: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:03:07.644Z
+2026-12-15 11:07:50.153: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:07:50.153: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:03:07.644Z
+2026-12-15 11:07:50.153: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:07:50.153: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:07:50.153: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:07:50.153: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:09:49.546: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:09:52.446: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:09:52.446: [INFO] Profiles total count: 1
+2026-12-15 11:09:52.446: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:07:54.828Z
+2026-12-15 11:09:52.446: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:09:52.446: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:07:54.828Z
+2026-12-15 11:09:52.446: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:09:52.446: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:09:52.446: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:09:52.446: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:10:09.913: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:10:54.196: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:10:54.196: [INFO] Profiles total count: 1
+2026-12-15 11:10:54.196: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:09:55.962Z
+2026-12-15 11:10:54.196: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:10:54.196: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:09:55.962Z
+2026-12-15 11:10:54.196: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:10:54.196: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:10:54.196: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:10:54.196: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:11:04.949: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:11:09.079: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:11:09.079: [INFO] Profiles total count: 1
+2026-12-15 11:11:09.079: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:10:57.097Z
+2026-12-15 11:11:09.079: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:11:09.079: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:10:57.097Z
+2026-12-15 11:11:09.079: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:11:09.079: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:11:09.079: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:11:09.079: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:12:07.532: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:15:29.497: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:15:29.497: [INFO] Profiles total count: 1
+2026-12-15 11:15:29.497: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:11:31.457Z
+2026-12-15 11:15:29.497: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:15:29.497: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:11:31.457Z
+2026-12-15 11:15:29.497: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:15:29.498: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:15:29.498: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:15:29.498: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:15:48.587: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:15:55.372: [INFO] CurrentProfilePath: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:15:55.372: [INFO] Profiles total count: 1
+2026-12-15 11:15:55.372: [INFO] Profile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:15:43.689Z
+2026-12-15 11:15:55.372: [INFO] LastUsedProfileDir: C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default
+2026-12-15 11:15:55.372: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=C:\Users\ACER\Desktop\Viscillate\viscillateApp\build\Debug\viscillateApp.exe.WebView2\EBWebView\Default lastActive=2026-12-15T11:15:43.689Z
+2026-12-15 11:15:55.372: [INFO] OnDoneLoading sync enabled: 0
+2026-12-15 11:15:55.372: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-15 11:15:55.372: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-15 11:15:55.372: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-15 11:16:29.618: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

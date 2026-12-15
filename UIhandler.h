@@ -209,8 +209,10 @@ private:
 
             if(pref == L"hiRes"){
                 setSignalPref(0); // 0 for high-resolution mode
+                currentSignalPref = 0;
             } else if(pref == L"peak"){
                 setSignalPref(1); // 1 for peak detection mode
+                currentSignalPref = 1;
             }
         } else if (msgParts[0] == L"mode"){
             // Handle mode update
@@ -238,6 +240,8 @@ public:
     float graphTimeFrame = 100; // in ms
     float graphVoltageLimit = 50.0f; // in volts
     float graphVoltageOffset = 0.0f; // in volts
+
+    int currentSignalPref = 0; // default signal preference (0 for hi-res, 1 for peak)
 
     const int maxPointsPerGraphFrame = 1000; // max number of points on a single frame of the graph
 

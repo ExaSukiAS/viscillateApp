@@ -1,4 +1,4 @@
-import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navitageToPage, changeSignalPref, manipulatePlayPauseButtonState } from "/DOMelementFuncs.js";
+import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navitageToPage, changeSignalPref, manipulatePlayPauseButtonState, changeTriggerMode } from "/DOMelementFuncs.js";
 import { appendGraphData, startGraph } from "./graph.js"; // IMPORT THE NEW FUNCTION
 
 let sharedFloatView = null;
@@ -115,6 +115,13 @@ document.querySelector("#modeVolt").addEventListener('click', () => {
     window.chrome.webview.postMessage("mode:voltmeter");
     manipulatePlayPauseButtonState(true);
 });
+document.querySelector('#modeGenerator').addEventListener('click', () => {
+    currentPage = "generator";
+    clearPendingSlices();
+    navitageToPage(currentPage);
+    window.chrome.webview.postMessage("mode:generator");
+    manipulatePlayPauseButtonState(true);
+});
 
 // Add event listeners for signal preference buttons
 document.querySelector("#modeHiRes").addEventListener('click', () => {
@@ -124,4 +131,14 @@ document.querySelector("#modeHiRes").addEventListener('click', () => {
 document.querySelector("#modePeak").addEventListener('click', () => {
     changeSignalPref("peak");
     window.chrome.webview.postMessage("signalPref:peak");
+});
+
+// Add event listeners for trigger mode buttons
+document.querySelector("#modeRoll").addEventListener('click', () => {
+    changeTriggerMode("roll");
+    window.chrome.webview.postMessage("triggerMode:roll");
+});
+document.querySelector("#modeTrig").addEventListener('click', () => {
+    changeTriggerMode("trigger");
+    window.chrome.webview.postMessage("triggerMode:trigger");
 });

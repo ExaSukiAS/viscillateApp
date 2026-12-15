@@ -36,7 +36,7 @@ for (let i = 0; i < ONE_FRAME_POINTS; i += 2) {
 const data = [xs, ys];
 
 let displayTimeMs = 100; // Default to 100ms
-let graphVoltageRange = { min: -50, max: 50 }; // Default voltage range
+let graphVoltageRange = { min: -70, max: 70 }; // Default voltage range
 
 // Graph interaction plugin (Hover Tooltip & Measuring Tool)
 function interactionPlugin() {

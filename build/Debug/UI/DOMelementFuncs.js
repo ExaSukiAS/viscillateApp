@@ -23,7 +23,6 @@ export function changeConnState(newState){
 }
 
 export function changeVoltageMode(newMode){
-    console.log(newMode);
     if(newMode == "0"){
         document.querySelector("#vMode50").classList.add('active');
         document.querySelector("#vMode20").classList.remove('active');
@@ -183,12 +182,12 @@ export function updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle
     const el = getAnalyticsElements();
     const periodSeconds = Number(periodMS) / 1000;
 
-    if (el.vpp)    el.vpp.textContent    = `Vpp: ${formatSI(Vpp, UNIT_SCALES.voltage, { allowNegative: false })}`;
-    if (el.vmax)   el.vmax.textContent   = `Vmax: ${formatSI(Vmax, UNIT_SCALES.voltage)}`;
-    if (el.vmin)   el.vmin.textContent   = `Vmin: ${formatSI(Vmin, UNIT_SCALES.voltage)}`;
-    if (el.freq)   el.freq.textContent   = `Freq: ${formatSI(freq, UNIT_SCALES.frequency, { allowNegative: false })}`;
-    if (el.duty)   el.duty.textContent   = `Duty: ${formatDutyCycle(dutyCycle)}`;
-    if (el.period) el.period.textContent = `Period: ${formatSI(periodSeconds, UNIT_SCALES.time, { allowNegative: false })}`;
+    if (el.vpp)    el.vpp.textContent    = formatSI(Vpp, UNIT_SCALES.voltage, { allowNegative: false });
+    if (el.vmax)   el.vmax.textContent   = formatSI(Vmax, UNIT_SCALES.voltage);
+    if (el.vmin)   el.vmin.textContent   = formatSI(Vmin, UNIT_SCALES.voltage);
+    if (el.freq)   el.freq.textContent   = formatSI(freq, UNIT_SCALES.frequency, { allowNegative: false });
+    if (el.duty)   el.duty.textContent   = formatDutyCycle(dutyCycle);
+    if (el.period) el.period.textContent = formatSI(periodSeconds, UNIT_SCALES.time, { allowNegative: false });
 }
 
 export function updateVoltmeterReading(voltage){
@@ -198,36 +197,102 @@ export function updateVoltmeterReading(voltage){
 export function navitageToPage(page){
     const voltmeterPage = document.querySelector(".main-voltmeter");
     const oscilloscopePage = document.querySelector(".main-oscilloscope");
+    const generatorPage = document.querySelector(".main-generator");
+
     const highlightPill = document.querySelector(".highlightPill");
+
+    const modeOssBtn = document.querySelector("#modeOss");
+    const modeVoltBtn = document.querySelector("#modeVolt");
+    const modeGeneratorBtn = document.querySelector("#modeGenerator");
+
     const signalPreferencesContainer = document.querySelector(".signalPreferencesContainer");
+    const triggerModeContainer = document.querySelector(".triggerModeContainer");
 
     if(page === 'voltmeter'){
         voltmeterPage.classList.remove("inactive");
+        oscilloscopePage.classList.add("inactive");
+        generatorPage.classList.add("inactive");
+
         highlightPill.classList.remove("oscilloscope");
+        highlightPill.classList.remove("generator");
 
         highlightPill.classList.add("voltmeter");
         oscilloscopePage.classList.add("inactive");
 
         signalPreferencesContainer.classList.add("inactive");
-    } else {
+        triggerModeContainer.classList.add("inactive");
+
+        modeOssBtn.classList.remove("active");
+        modeVoltBtn.classList.add("active");
+        modeGeneratorBtn.classList.remove("active");
+    } else if (page === 'oscilloscope'){
         oscilloscopePage.classList.remove("inactive");
+        voltmeterPage.classList.add("inactive");
+        generatorPage.classList.add("inactive");
+
         highlightPill.classList.remove("voltmeter");
+        highlightPill.classList.remove("generator");
 
         highlightPill.classList.add("oscilloscope");
         voltmeterPage.classList.add("inactive");
 
         signalPreferencesContainer.classList.remove("inactive");
+        triggerModeContainer.classList.remove("inactive");
+
+        modeOssBtn.classList.add("active");
+        modeVoltBtn.classList.remove("active");
+        modeGeneratorBtn.classList.remove("active");
+    } else if (page === 'generator'){
+        generatorPage.classList.remove("inactive");
+        oscilloscopePage.classList.add("inactive");
+        voltmeterPage.classList.add("inactive");
+
+        highlightPill.classList.remove("oscilloscope");
+        highlightPill.classList.remove("voltmeter");
+
+        highlightPill.classList.add("generator");
+        signalPreferencesContainer.classList.add("inactive");
+        triggerModeContainer.classList.add("inactive");
+
+        modeOssBtn.classList.remove("active");
+        modeVoltBtn.classList.remove("active");
+        modeGeneratorBtn.classList.add("active");
     }
+
 }
 
 export function changeSignalPref(mode){
     const highlightPillSignal = document.querySelector(".highlightPillSignal");
+    const modeHiRes = document.querySelector("#modeHiRes");
+    const modePeak = document.querySelector("#modePeak");
 
     if(mode === 'hiRes'){
         highlightPillSignal.classList.remove("peak");
         highlightPillSignal.classList.add("hiRes");
+        modeHiRes.classList.add("active");
+        modePeak.classList.remove("active");
     } else {
         highlightPillSignal.classList.remove("hiRes");
         highlightPillSignal.classList.add("peak");
+        modePeak.classList.add("active");
+        modeHiRes.classList.remove("active");
+    }
+}
+
+export function changeTriggerMode(mode){
+    const highlightPillTrigger = document.querySelector(".highlightPillTrigger");
+    const modeRoll = document.querySelector("#modeRoll");
+    const modeTrig = document.querySelector("#modeTrig");
+
+    if(mode === 'roll'){
+        highlightPillTrigger.classList.remove("trigger");
+        highlightPillTrigger.classList.add("roll");
+        modeRoll.classList.add("active");
+        modeTrig.classList.remove("active");
+    } else {
+        highlightPillTrigger.classList.remove("roll");
+        highlightPillTrigger.classList.add("trigger");
+        modeTrig.classList.add("active");
+        modeRoll.classList.remove("active");
     }
 }

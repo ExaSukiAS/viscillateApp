@@ -28,9 +28,15 @@
         </div>
 
         <div class="signalPreferencesContainer"> <!--states: inactive or ""-->
-            <div class="highlightPillSignal peak"></div> <!--states: hiRes or peak-->
-            <div class="sigMode" id="modeHiRes" title="Higher voltage accuracy; peaks not preserved (> 2 ms time frame only)">Oversampling</div> <!--states: active or ""-->
-            <div class="sigMode" id="modePeak" title="Preserves all peaks and fluctuations; moderate voltage accuracy">Peak Detection</div> <!--states: active or ""-->
+            <div class="highlightPillSignal hiRes"></div> <!--states: hiRes or peak-->
+            <div class="sigMode active" id="modeHiRes" title="Higher voltage accuracy, smooth waves; peaks not preserved (> 0.5 ms time frame only)">Oversampling</div> 
+            <div class="sigMode" id="modePeak" title="Preserves all peaks and fluctuations; moderate voltage accuracy">Peak Detection</div>
+        </div>
+
+        <div class="triggerModeContainer"> <!--states: inactive or ""-->
+            <div class="highlightPillTrigger roll"></div> <!--states: trigger or roll-->
+            <div class="trigMode active" id="modeRoll" title="Scroll slow signals continuously left-to-right">Roll</div> 
+            <div class="trigMode" id="modeTrig" title="Lock waveform to a rising or falling edge">Trigger</div>
         </div>
 
         <button class="playPauseBtn inactive" title="Play/Pause the graph"> <!--states: inactive or ""-->
@@ -44,9 +50,10 @@
       <div class="right">
         <div class="modeSelectContainer">
           <div class="modes">
-            <button class="mode" id="modeOss" title="Oscilloscope mode">Oscilloscope</button> <!--states: active or ""-->
+            <button class="mode active" id="modeOss" title="Oscilloscope mode">Oscilloscope</button> <!--states: active or ""-->
+            <button class="mode" id="modeGenerator" title="Signal Generator mode">Signal Generator</button> <!--states: active or ""-->
             <button class="mode" id="modeVolt" title="Voltmeter mode">Voltmeter</button> <!--states: active or ""-->
-            <div class="highlightPill oscilloscope"></div> <!--states: oscilloscope or voltmeter-->
+            <div class="highlightPill oscilloscope"></div> <!--states: oscilloscope, voltmeter or generator-->
           </div>
         </div>
       </div>
@@ -60,40 +67,76 @@
       <div class="right">
         <div class = "graphInfo inactive"> <!--states: inactive or ""-->
           <div class="horizontalGroup">
-            <div class="graphInfoElement" id="Vmax">Vmax: --V</div> <!--states: inactive or ""-->
-            <div class="graphInfoElement" id="Vmin">Vmin: --V</div> <!--states: inactive or ""-->
+            <div class="graphInfoElement"><span class="title">Vmax</span><span class="value" id="Vmax">--V</span></div>
+            <div class="graphInfoElement"><span class="title">Vmin</span><span class="value" id="Vmin">--V</span></div>
           </div>
           <div class="horizontalGroup">
-            <div class="graphInfoElement" id="Vpp">Vpp: --V</div> <!--states: inactive or ""-->
-            <div class="graphInfoElement" id="timePeriod">Period: --ms</div> <!--states: inactive or ""-->
+            <div class="graphInfoElement"><span class="title">Vpp</span><span class="value" id="Vpp">--V</span></div> 
+            <div class="graphInfoElement"><span class="title">Period</span><span class="value" id="timePeriod">--ms</span></div>
           </div>
           <div class="horizontalGroup">
-            <div class="graphInfoElement" id="freq">Freq: --Hz</div> <!--states: inactive or ""-->
-            <div class="graphInfoElement" id="duty">Duty: --%</div> <!--states: inactive or ""-->
+            <div class="graphInfoElement"><span class="title">Freq</span><span class="value" id="freq">--Hz</span></div> 
+            <div class="graphInfoElement"><span class="title">Duty</span><span class="value" id="duty">--%</span></div> 
           </div>
         </div>
         <div class="horizontalDivider"></div>
           <div class="graphSettings inactive"> <!--states: inactive or ""-->
-            <h2>Graph Zooming and Panning</h2>
-            <div class="slider-container" id="timeFrame">
-              <div class="slider-label">Graph Time Frame (ms)</div>
-              <div class="slider-wrapper">
-                <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="timeFrameTextBox" value="100" aria-label="Graph Time Frame (ms)"/>
-                <input type="range" class="styled-slider" id="timeFrameSlider" min="0.1" max="2000" value="100" step="0.1"/>
+            <div class="title-row">
+              <div class="title">Scale & Offset</div>
+              <button class="auto-center-button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M9.18,14.83Q8,13.65 8,12T9.18,9.17T12,8t2.83,1.17T16,12t-1.17,2.82T12,16T9.18,14.83Zm4.24-1.41Q14,12.83 14,12t-0.59-1.41T12,10t-1.41,0.59Q10,11.18 10,12t0.59,1.41T12,14t1.41-0.59ZM12,12ZM5,21q-0.83,0-1.41-0.59T3,19V15H5v4H9v2H5Zm10,0V19h4V15h2v4q0,0.82-0.59,1.41T19,21H15ZM3,9V5Q3,4.17 3.59,3.59T5,3H9V5H5V9H3ZM19,9V5H15V3h4q0.83,0 1.41,0.59T21,5V9H19Z"/></svg>
+                <span class="button-text">Auto-Center</span>
+              </button>
+            </div>
+            <div class="settings-element" id="volteRange">
+              <div class="main-element">
+                <div class="label">Voltage Range</div>
+                <div class="element-value-controller">
+                  <button class="decrease-button" id="voltDecrease">-</button>
+                  <div class="element-value">
+                    <input class="value" type="number" step="1" id="voltRangeValue" value="70" max="70" min="-70"/>
+                    <div class="unit" id="voltUnitShow">V</div>
+                  </div>
+                  <button class="increase-button" id="voltIncrease">+</button>
+                </div>
+              </div>
+              <div class="settings-unit-picker">
+                <button class="unit-button" id="voltUnit1">mV</button> <!--states: active or ""-->
+                <button class="unit-button active" id="voltUnit2">V</button> <!--states: active or ""-->
               </div>
             </div>
-            <div class="slider-container" id="voltageLimit">
-              <div class="slider-label">Graph Voltage Range (V)</div>
-              <div class="slider-wrapper">
-                <div class="floating-input-wrapper"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="voltageLimitTextBox" value="50" aria-label="Graph Voltage Range (V)"/></div>
-                <input type="range" class="styled-slider" id="voltageLimitSlider" min="1" max="50" value="50"/>
+            <div class="settings-element" id="voltOffset">
+              <div class="main-element">
+                <div class="label">Center Voltage</div>
+                <div class="element-value-controller">
+                  <button class="decrease-button" id="offsetDecrease">-</button>
+                  <div class="element-value">
+                    <input class="value" type="number" step="1" id="voltOffsetValue" value="0" max="70" min="-70" />
+                    <div class="unit" id="offsetUnitShow">V</div>
+                  </div>
+                  <button class="increase-button" id="offsetIncrease">+</button>
+                </div>
+              </div>
+              <div class="settings-unit-picker">
+                <button class="unit-button" id="offsetUnit1">mV</button> <!--states: active or ""-->
+                <button class="unit-button active" id="offsetUnit2">V</button> <!--states: active or ""-->
               </div>
             </div>
-            <div class="slider-container" id="voltageOffset">
-              <div class="slider-label">Graph Voltage Offset (V)</div>
-              <div class="slider-wrapper">
-                <div class="floating-input-wrapper"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="floating-input" id="voltageOffsetTextBox" value="0" aria-label="Graph Voltage Offset (V)"/></div>
-                <input type="range" class="styled-slider" id="voltageOffsetSlider" min="-50" max="50" value="0"/>
+            <div class="settings-element" id="timeFrame">
+              <div class="main-element">
+                <div class="label">Time Frame</div>
+                <div class="element-value-controller">
+                  <button class="decrease-button" id="timeDecrease">-</button>
+                  <div class="element-value">
+                    <input class="value" type="number" step="0.5" id="timeFrameValue" value="100" max="5000" min="0.01" />
+                    <div class="unit" id="timeUnitShow">ms</div>
+                  </div>
+                  <button class="increase-button" id="timeIncrease">+</button>
+                </div>
+              </div>
+              <div class="settings-unit-picker">
+                <button class="unit-button" id="timeUnit1">µs</button> <!--states: active or ""-->
+                <button class="unit-button active" id="timeUnit2">ms</button> <!--states: active or ""-->
               </div>
             </div>
           </div>
@@ -102,6 +145,10 @@
 
     <div class="main-voltmeter inactive"> <!--states: inactive or ""-->
       <h1 class="voltmeter-voltage">--V</h1> <!--states: inactive or ""-->
+    </div>
+
+    <div class="main-generator inactive"> <!--states: inactive or ""-->
+      <div class="title">Square Wave Generator</div>
     </div>
   </body>
 </html>
