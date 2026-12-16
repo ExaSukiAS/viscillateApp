@@ -1,5 +1,6 @@
 import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navitageToPage, changeSignalPref, manipulatePlayPauseButtonState, changeTriggerMode } from "/DOMelementFuncs.js";
-import { appendGraphData, startGraph } from "./graph.js"; // IMPORT THE NEW FUNCTION
+import { appendGraphData, startGraph } from "./graph.js";
+import { elements } from "./graphSettingsHandler.js";
 
 let sharedFloatView = null;
 let currentPage = "oscilloscope";
@@ -9,6 +10,8 @@ const TARGET_FRAME_MS = 30; // ~30 FPS on 60Hz VSync (30ms avoids 33.3ms VSync j
 let pendingSlices = [];
 let pendingTotalSamples = 0;
 let lastRenderTime = 0;
+
+let Vmax, Vmin, Vpp, freq, periodMS, dutyCycle; // Signal analytics variables
 
 function enqueueSyncSlice(start, count) {
     if (!sharedFloatView || count <= 0) return;
@@ -83,7 +86,7 @@ window.chrome.webview.addEventListener('message', (e) => {
         } else if (cmdType == "mode"){
             changeVoltageMode(strParts[1]);
         } else if(cmdType == "signalAnalytics"){
-            const [Vmax, Vmin, Vpp, freq, periodMS, dutyCycle] = strParts[1].split(",");
+            [Vmax, Vmin, Vpp, freq, periodMS, dutyCycle] = strParts[1].split(",");
             updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle);
         } else if (cmdType == "voltmeterReading"){
             const val = Number(strParts[1]);
@@ -141,4 +144,13 @@ document.querySelector("#modeRoll").addEventListener('click', () => {
 document.querySelector("#modeTrig").addEventListener('click', () => {
     changeTriggerMode("trigger");
     window.chrome.webview.postMessage("triggerMode:trigger");
+});
+
+// Auto center button
+document.querySelector(".auto-center-button").addEventListener('click', () => {
+    const centerVolatge = ((Number(Vmax) + Number(Vmin)) / 2).toFixed(3);
+    let voltageRange = ((Vpp * 1.4)/2).toFixed(3); // Add 40% margin to the range
+
+    document.querySelector("#voltRangeValue").valueAsNumber = voltageRange * elements[0].currentScale;
+    document.querySelector("#voltOffsetValue").valueAsNumber = centerVolatge * elements[1].currentScale;
 });

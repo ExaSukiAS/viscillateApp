@@ -143,7 +143,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 5px;
 }
 .main-oscilloscope .right .graphInfo .horizontalGroup .graphInfoElement {
   background-color: #191b22;
@@ -345,18 +345,172 @@ body {
   height: calc(100vh - 90px);
   width: calc(100vw - 30px);
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 20px;
+  gap: 50px;
 }
 .main-generator.inactive {
   display: none;
+}
+.main-generator .generatorGraphContainer {
+  padding-right: 6px;
+  padding-left: 4px;
+  height: 40%;
+  border: 2px solid rgba(128, 170, 255, 0.5215686275);
+  border-radius: 10px;
+  width: 80%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.main-generator .generatorGraphContainer.inactive {
+  border: 2px solid rgba(107, 107, 107, 0.3215686275);
+}
+.main-generator .generatorGraphContainer :global(.uplot) {
+  width: 100%;
+  height: 100%;
 }
 .main-generator .title {
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   color: #f8f9fa;
   font-size: 40px;
+}
+.main-generator .generator-parameter-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background-color: #191b22;
+  border: 2px solid #2e313b;
+  height: 100px;
+  border-radius: 20px;
+}
+.main-generator .generator-parameter-container .generator-parameter {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 5px;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .label {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 14px;
+  color: #c4c4c4;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  background-color: #11131a;
+  border: 2px solid #2e313b;
+  border-radius: 5px;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .decrease-button, .main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .increase-button {
+  background-color: transparent;
+  color: #f8f9fa;
+  border: none;
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .decrease-button:hover, .main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .increase-button:hover {
+  background-color: #2e313b;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .increase-button {
+  border-left: 2px solid #2e313b;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .decrease-button {
+  border-right: 2px solid #2e313b;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .element-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 4px;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+  color: #f8f9fa;
+}
+.main-generator .generator-parameter-container .generator-parameter .main-element .element-value-controller .element-value .value {
+  width: 70px;
+  text-align: center;
+  background-color: transparent;
+  color: #f8f9fa;
+  border: none;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+}
+.main-generator .generator-parameter-container .generator-parameter .unit-picker {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+.main-generator .generator-parameter-container .generator-parameter .unit-picker .unit-button {
+  background-color: transparent;
+  border: 2px solid #2e313b;
+  color: #c4c4c4;
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.main-generator .generator-parameter-container .generator-parameter .unit-picker .unit-button.active {
+  color: #80aaff;
+  border: 1px solid #80aaff;
+  pointer-events: none;
+}
+.main-generator .generator-parameter-container .bit-selector {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.main-generator .generator-parameter-container .bit-selector .label {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 14px;
+  color: #c4c4c4;
+}
+.main-generator .generator-parameter-container .bit-selector #bitSelect {
+  width: 100%;
+  background-color: #11131a;
+  border: 2px solid #2e313b;
+  border-radius: 5px;
+  color: #f8f9fa;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.main-generator .generator-parameter-container .vertical-divider {
+  width: 2px;
+  height: 100%;
+  background-color: #2e313b;
 }
 
 .head {

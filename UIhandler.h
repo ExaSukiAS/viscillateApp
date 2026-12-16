@@ -190,8 +190,6 @@ private:
         } else if (msgParts[0] == L"graphSettings") {
             // Handle graph settings update
             graphTimeFrame = std::stof(msgParts[1]);
-            graphVoltageLimit = std::stof(msgParts[2]);
-            graphVoltageOffset = std::stof(msgParts[3]);
 
             if(setTimeFrame) {
                 if(setTimeFrame(graphTimeFrame)){
@@ -238,8 +236,6 @@ public:
 
     // UI graph settings
     float graphTimeFrame = 100; // in ms
-    float graphVoltageLimit = 50.0f; // in volts
-    float graphVoltageOffset = 0.0f; // in volts
 
     int currentSignalPref = 0; // default signal preference (0 for hi-res, 1 for peak)
 

@@ -1,6 +1,6 @@
 import { changeDisplayTimeFrame, changeGraphVoltageRange } from "./graph.js";
 
-const elements = [
+export const elements = [
     {
         name: "voltRange",
         currentValue: 70,
@@ -185,8 +185,11 @@ const debouncedTimeFrameChange = debounce(() => {
     const timeFrame = elements[2].valueInput.valueAsNumber / elements[2].currentScale;
     if (Number.isNaN(timeFrame)) return;
 
+    if(timeFrame < 0.01) return; // Prevent sending invalid time frame values to C++ backend
+
     elements[2].currentValue = timeFrame;
     changeDisplayTimeFrame(timeFrame);
+    window.chrome?.webview?.postMessage?.(`graphSettings:${timeFrame}`); // Send updated time frame to C++ backend
 }, 300);
 
 observeInputChanges(elements[0].valueInput, debouncedVoltageChange);

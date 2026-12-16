@@ -12,6 +12,7 @@
     <script type="module" src="DOMelementFuncs.js"></script>
     <script type="module" src="graphSettingsHandler.js"></script>
     <script type="module" src="graph.js"></script>
+    <script type="module" src="generatorGraph.js"></script>
   </head>
   <body>
     <div class = "head">
@@ -85,7 +86,7 @@
               <div class="title">Scale & Offset</div>
               <button class="auto-center-button">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M9.18,14.83Q8,13.65 8,12T9.18,9.17T12,8t2.83,1.17T16,12t-1.17,2.82T12,16T9.18,14.83Zm4.24-1.41Q14,12.83 14,12t-0.59-1.41T12,10t-1.41,0.59Q10,11.18 10,12t0.59,1.41T12,14t1.41-0.59ZM12,12ZM5,21q-0.83,0-1.41-0.59T3,19V15H5v4H9v2H5Zm10,0V19h4V15h2v4q0,0.82-0.59,1.41T19,21H15ZM3,9V5Q3,4.17 3.59,3.59T5,3H9V5H5V9H3ZM19,9V5H15V3h4q0.83,0 1.41,0.59T21,5V9H19Z"/></svg>
-                <span class="button-text">Auto-Center</span>
+                <span class="button-text">Auto Center</span>
               </button>
             </div>
             <div class="settings-element" id="volteRange">
@@ -148,7 +149,55 @@
     </div>
 
     <div class="main-generator inactive"> <!--states: inactive or ""-->
-      <div class="title">Square Wave Generator</div>
+      <div class="generatorGraphContainer"></div>
+      <div class="generator-parameter-container">
+        <div class="generator-parameter">
+          <div class="main-element">
+            <div class="label">Frequency</div>
+            <div class="element-value-controller">
+              <button class="decrease-button" id="freqDecrease">-</button>
+              <div class="element-value">
+                <input class="value" type="number" step="1" id="freqValue" value="1000" max="5000" min="1" />
+                <div class="unit" id="freqUnitShow">Hz</div>
+              </div>
+              <button class="increase-button" id="freqIncrease">+</button>
+            </div>
+          </div>
+          <div class="unit-picker">
+            <button class="unit-button active" id="freqUnit1">Hz</button> <!--states: active or ""-->
+            <button class="unit-button" id="freqUnit2">kHz</button> <!--states: active or ""-->
+            <button class="unit-button" id="freqUnit3">MHz</button> <!--states: active or ""-->
+          </div>
+        </div>
+        <div class="vertical-divider"></div>
+        <div class="generator-parameter">
+          <div class="main-element">
+            <div class="label">Duty Cycle</div>
+            <div class="element-value-controller">
+              <button class="decrease-button" id="dutyDecrease">-</button>
+              <div class="element-value">
+                <input class="value" type="number" step="1" id="dutyValue" value="50" max="100" min="0" />
+                <div class="unit" id="dutyUnitShow">%</div>
+              </div>
+              <button class="increase-button" id="dutyIncrease">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="vertical-divider"></div>
+        <div class="bit-selector">
+          <div class="label">Bit Depth</div>
+          <select id="bitSelect">
+            <option value="2">2-bit</option>
+            <option value="4">4-bit</option>
+            <option value="6">6-bit</option>
+            <option value="8">8-bit</option>
+            <option value="10">10-bit</option>
+            <option value="12">12-bit</option>
+            <option value="14">14-bit</option>
+            <option value="16">16-bit</option>
+          </select>
+        </div>
+      </div>
     </div>
   </body>
 </html>
