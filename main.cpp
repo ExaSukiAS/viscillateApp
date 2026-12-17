@@ -16,7 +16,7 @@ std::atomic<bool> isRpInitialized = false; // flag to if rp2040 requires initial
 int main() {
     
     // attach terminal (ONLY FOR DEBUGGING PURPOSES, REMOVE FOR RELEASE)
-    /*
+    
     if (AllocConsole()) {
         FILE* fp = nullptr;
         freopen_s(&fp, "CONOUT$", "w", stdout);
@@ -26,7 +26,7 @@ int main() {
         std::cout.clear();
         std::cerr.clear();
     }
-    */
+    
     
     
     std::thread serialThread([]() { 

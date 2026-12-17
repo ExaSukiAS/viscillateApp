@@ -1,4 +1,4 @@
-import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navitageToPage, changeSignalPref, manipulatePlayPauseButtonState, changeTriggerMode } from "/DOMelementFuncs.js";
+import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navigateToPage, changeSignalPref, manipulatePlayPauseButtonState, changeOscilloscopeMode } from "/DOMelementFuncs.js";
 import { appendGraphData, startGraph } from "./graph.js";
 import { elements } from "./graphSettingsHandler.js";
 
@@ -106,7 +106,7 @@ window.addEventListener('DOMContentLoaded', () => {
 document.querySelector("#modeOss").addEventListener('click', () => {
     currentPage = "oscilloscope";
     clearPendingSlices();
-    navitageToPage(currentPage);
+    navigateToPage(currentPage);
     window.chrome.webview.postMessage("mode:oscilloscope");
     manipulatePlayPauseButtonState(true);
     startGraph();
@@ -114,14 +114,14 @@ document.querySelector("#modeOss").addEventListener('click', () => {
 document.querySelector("#modeVolt").addEventListener('click', () => {
     currentPage = "voltmeter";
     clearPendingSlices();
-    navitageToPage(currentPage);
+    navigateToPage(currentPage);
     window.chrome.webview.postMessage("mode:voltmeter");
     manipulatePlayPauseButtonState(true);
 });
 document.querySelector('#modeGenerator').addEventListener('click', () => {
     currentPage = "generator";
     clearPendingSlices();
-    navitageToPage(currentPage);
+    navigateToPage(currentPage);
     window.chrome.webview.postMessage("mode:generator");
     manipulatePlayPauseButtonState(true);
 });
@@ -136,14 +136,18 @@ document.querySelector("#modePeak").addEventListener('click', () => {
     window.chrome.webview.postMessage("signalPref:peak");
 });
 
-// Add event listeners for trigger mode buttons
+// Add event listeners for oscilloscope mode buttons
 document.querySelector("#modeRoll").addEventListener('click', () => {
-    changeTriggerMode("roll");
-    window.chrome.webview.postMessage("triggerMode:roll");
+    changeOscilloscopeMode("roll");
+    window.chrome.webview.postMessage("oscilloscopeMode:roll");
 });
 document.querySelector("#modeTrig").addEventListener('click', () => {
-    changeTriggerMode("trigger");
-    window.chrome.webview.postMessage("triggerMode:trigger");
+    changeOscilloscopeMode("trigger");
+    window.chrome.webview.postMessage("oscilloscopeMode:trigger");
+});
+document.querySelector("#modeRecord").addEventListener('click', () => {
+    changeOscilloscopeMode("record");
+    window.chrome.webview.postMessage("oscilloscopeMode:record");
 });
 
 // Auto center button

@@ -555,7 +555,7 @@ body {
   background: #2fd82f;
   box-shadow: 0 0 12px #2fd82f;
 }
-.head .left .voltageModeContainer, .head .left .signalPreferencesContainer, .head .left .triggerModeContainer {
+.head .left .voltageModeContainer, .head .left .signalPreferencesContainer, .head .left .ossModeContainer {
   font-size: 12px;
   color: #f8f9fa;
   display: flex;
@@ -568,23 +568,23 @@ body {
   border: 2px solid #2e313b;
   position: relative;
 }
-.head .left .voltageModeContainer.inactive, .head .left .signalPreferencesContainer.inactive, .head .left .triggerModeContainer.inactive {
+.head .left .voltageModeContainer.inactive, .head .left .signalPreferencesContainer.inactive, .head .left .ossModeContainer.inactive {
   border: 1px solid #2e313b;
   color: rgba(248, 249, 250, 0.3647058824);
   pointer-events: none;
 }
-.head .left .voltageModeContainer.inactive .highlightPillSignal, .head .left .signalPreferencesContainer.inactive .highlightPillSignal, .head .left .triggerModeContainer.inactive .highlightPillSignal {
+.head .left .voltageModeContainer.inactive .highlightPillSignal, .head .left .signalPreferencesContainer.inactive .highlightPillSignal, .head .left .ossModeContainer.inactive .highlightPillSignal {
   opacity: 0.5;
 }
-.head .left .voltageModeContainer.inactive .highlightPillTrigger, .head .left .signalPreferencesContainer.inactive .highlightPillTrigger, .head .left .triggerModeContainer.inactive .highlightPillTrigger {
+.head .left .voltageModeContainer.inactive .highlightPillOssMode, .head .left .signalPreferencesContainer.inactive .highlightPillOssMode, .head .left .ossModeContainer.inactive .highlightPillOssMode {
   opacity: 0.5;
 }
-.head .left .voltageModeContainer .vMode, .head .left .signalPreferencesContainer .vMode, .head .left .triggerModeContainer .vMode {
+.head .left .voltageModeContainer .vMode, .head .left .signalPreferencesContainer .vMode, .head .left .ossModeContainer .vMode {
   padding: 1px 6px;
   z-index: 1;
   pointer-events: none;
 }
-.head .left .voltageModeContainer .vMode.active, .head .left .signalPreferencesContainer .vMode.active, .head .left .triggerModeContainer .vMode.active {
+.head .left .voltageModeContainer .vMode.active, .head .left .signalPreferencesContainer .vMode.active, .head .left .ossModeContainer .vMode.active {
   font-family: "Poppins";
   font-weight: 600;
   background-color: #4e83ef;
@@ -592,25 +592,25 @@ body {
   color: #11131a;
   border-radius: 100px;
 }
-.head .left .voltageModeContainer .sigMode, .head .left .voltageModeContainer .trigMode, .head .left .signalPreferencesContainer .sigMode, .head .left .signalPreferencesContainer .trigMode, .head .left .triggerModeContainer .sigMode, .head .left .triggerModeContainer .trigMode {
+.head .left .voltageModeContainer .sigMode, .head .left .voltageModeContainer .ossMode, .head .left .signalPreferencesContainer .sigMode, .head .left .signalPreferencesContainer .ossMode, .head .left .ossModeContainer .sigMode, .head .left .ossModeContainer .ossMode {
   cursor: pointer;
   padding: 1px 6px;
   z-index: 1;
   transition: 0.2s;
   color: #c4c4c4;
 }
-.head .left .voltageModeContainer .sigMode:hover, .head .left .voltageModeContainer .trigMode:hover, .head .left .signalPreferencesContainer .sigMode:hover, .head .left .signalPreferencesContainer .trigMode:hover, .head .left .triggerModeContainer .sigMode:hover, .head .left .triggerModeContainer .trigMode:hover {
+.head .left .voltageModeContainer .sigMode:hover, .head .left .voltageModeContainer .ossMode:hover, .head .left .signalPreferencesContainer .sigMode:hover, .head .left .signalPreferencesContainer .ossMode:hover, .head .left .ossModeContainer .sigMode:hover, .head .left .ossModeContainer .ossMode:hover {
   background-color: #2e313b;
   border-radius: 50px;
   color: #fff;
 }
-.head .left .voltageModeContainer .sigMode.active, .head .left .voltageModeContainer .trigMode.active, .head .left .signalPreferencesContainer .sigMode.active, .head .left .signalPreferencesContainer .trigMode.active, .head .left .triggerModeContainer .sigMode.active, .head .left .triggerModeContainer .trigMode.active {
+.head .left .voltageModeContainer .sigMode.active, .head .left .voltageModeContainer .ossMode.active, .head .left .signalPreferencesContainer .sigMode.active, .head .left .signalPreferencesContainer .ossMode.active, .head .left .ossModeContainer .sigMode.active, .head .left .ossModeContainer .ossMode.active {
   font-family: "Poppins";
   font-weight: 600;
   color: #11131a;
   pointer-events: none;
 }
-.head .left .voltageModeContainer .highlightPillSignal, .head .left .signalPreferencesContainer .highlightPillSignal, .head .left .triggerModeContainer .highlightPillSignal {
+.head .left .voltageModeContainer .highlightPillSignal, .head .left .signalPreferencesContainer .highlightPillSignal, .head .left .ossModeContainer .highlightPillSignal {
   background-color: #4e83ef;
   border: 1px solid #80aaff;
   border-radius: 100px;
@@ -620,15 +620,15 @@ body {
   margin-bottom: 1px;
   z-index: 0;
 }
-.head .left .voltageModeContainer .highlightPillSignal.hiRes, .head .left .signalPreferencesContainer .highlightPillSignal.hiRes, .head .left .triggerModeContainer .highlightPillSignal.hiRes {
+.head .left .voltageModeContainer .highlightPillSignal.hiRes, .head .left .signalPreferencesContainer .highlightPillSignal.hiRes, .head .left .ossModeContainer .highlightPillSignal.hiRes {
   width: 104px;
   left: 8px;
 }
-.head .left .voltageModeContainer .highlightPillSignal.peak, .head .left .signalPreferencesContainer .highlightPillSignal.peak, .head .left .triggerModeContainer .highlightPillSignal.peak {
+.head .left .voltageModeContainer .highlightPillSignal.peak, .head .left .signalPreferencesContainer .highlightPillSignal.peak, .head .left .ossModeContainer .highlightPillSignal.peak {
   width: 108px;
   left: 112px;
 }
-.head .left .voltageModeContainer .highlightPillTrigger, .head .left .signalPreferencesContainer .highlightPillTrigger, .head .left .triggerModeContainer .highlightPillTrigger {
+.head .left .voltageModeContainer .highlightPillOssMode, .head .left .signalPreferencesContainer .highlightPillOssMode, .head .left .ossModeContainer .highlightPillOssMode {
   background-color: #4e83ef;
   border: 1px solid #80aaff;
   border-radius: 100px;
@@ -638,13 +638,17 @@ body {
   margin-bottom: 1px;
   z-index: 0;
 }
-.head .left .voltageModeContainer .highlightPillTrigger.trigger, .head .left .signalPreferencesContainer .highlightPillTrigger.trigger, .head .left .triggerModeContainer .highlightPillTrigger.trigger {
+.head .left .voltageModeContainer .highlightPillOssMode.trigger, .head .left .signalPreferencesContainer .highlightPillOssMode.trigger, .head .left .ossModeContainer .highlightPillOssMode.trigger {
   width: 56px;
   left: 50px;
 }
-.head .left .voltageModeContainer .highlightPillTrigger.roll, .head .left .signalPreferencesContainer .highlightPillTrigger.roll, .head .left .triggerModeContainer .highlightPillTrigger.roll {
-  width: 39px;
-  left: 7px;
+.head .left .voltageModeContainer .highlightPillOssMode.roll, .head .left .signalPreferencesContainer .highlightPillOssMode.roll, .head .left .ossModeContainer .highlightPillOssMode.roll {
+  width: 37px;
+  left: 8px;
+}
+.head .left .voltageModeContainer .highlightPillOssMode.record, .head .left .signalPreferencesContainer .highlightPillOssMode.record, .head .left .ossModeContainer .highlightPillOssMode.record {
+  width: 57px;
+  left: 112px;
 }
 .head .left .playPauseBtn {
   font-family: "Poppins", sans-serif;

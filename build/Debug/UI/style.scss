@@ -565,7 +565,7 @@ body{
       }
     }
 
-    .voltageModeContainer, .signalPreferencesContainer, .triggerModeContainer{
+    .voltageModeContainer, .signalPreferencesContainer, .ossModeContainer{
       font-size: $font-normal;
       color: color(text);
       display: flex;
@@ -587,7 +587,7 @@ body{
           opacity: 0.5;
         }
 
-        .highlightPillTrigger{
+        .highlightPillOssMode{
           opacity: 0.5;
         }
       }
@@ -606,7 +606,7 @@ body{
         }
       }
 
-      .sigMode, .trigMode{
+      .sigMode, .ossMode{
         cursor: pointer;
         padding: 1px 6px;
         z-index: 1;
@@ -644,7 +644,7 @@ body{
         }
       }
 
-      .highlightPillTrigger{
+      .highlightPillOssMode{
         background-color: color(primary);
         border: 1px solid color(primary-light);
         border-radius: 100px;
@@ -658,8 +658,12 @@ body{
           left: 50px;
         }
         &.roll{
-          width: 39px;
-          left: 7px;         
+          width: 37px;
+          left: 8px;         
+        }
+        &.record{
+          width: 57px;
+          left: 112px;         
         }
       }
     }

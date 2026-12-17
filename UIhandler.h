@@ -37,6 +37,7 @@ private:
     std::function<bool(double)> setTimeFrame;
     std::function<bool(bool)> setSignalPref;
     std::function<bool(int)> setMode;
+    std::function<bool(int)> setOscilloscopeMode;
 
     // windows message queues for sending IPC messages to JS from outside main thread
     #define WM_SCOPE_SYNC (WM_USER + 1)
@@ -228,6 +229,20 @@ private:
             } else if(mode == L"play"){
                 setMode(isOscilloscopeMode ? 1 : 2); // update with the current active mode in UI
             }
+        } else if (msgParts[0] == L"oscilloscopeMode"){
+            // Handle mode update
+            int oscilloscopeMode;
+            if(msgParts[1] == L"roll"){
+                oscilloscopeMode = 0; // set roll mode
+            } else if(msgParts[1] == L"trigger"){
+                oscilloscopeMode = 1; // set trigger mode
+            } else if(msgParts[1] == L"record"){
+                oscilloscopeMode = 2; // set recording mode
+            }
+
+            setOscilloscopeMode(oscilloscopeMode);
+
+            std::cout << "[UIhandler] Oscilloscope mode updated to: " << std::string(msgParts[1].begin(), msgParts[1].end()) << std::endl;
         }
     }
 
@@ -343,7 +358,12 @@ public:
         setSignalPref = callback;
     }
 
+    // Sets the callback function for updating the device mode
     void setModeCallback(std::function<bool(int)> callback){
         setMode = callback;
+    }
+
+    void setOscilloscopeModeCallback(std::function<bool(bool)> callback){
+        setOscilloscopeMode = callback;
     }
 };

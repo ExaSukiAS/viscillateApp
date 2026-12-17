@@ -27,6 +27,9 @@ private:
     uint8_t timeFrameSetByte = 0x06;
     uint8_t peakDetectionByte = 0x0B;
     uint8_t oversamplingByte = 0x0C;
+    uint8_t ossRollByte = 0x0D;
+    uint8_t ossTriggerByte = 0x0E;
+    uint8_t ossRecordByte = 0x0F;
 
     // RP2040 states and ports
     bool rpConnected = false;
@@ -251,6 +254,11 @@ public:
         UI.setModeCallback([this](int newMode) {
             return this->setMode(newMode);
         });
+
+        // Give UI access only to setOscilloscopeMode()
+        UI.setOscilloscopeModeCallback([this](int newMode) {
+            return this->setOscilloscopeMode(newMode);
+        });
     }
 
     // Safe cleanup if serial is destroyed before UI
@@ -258,6 +266,7 @@ public:
         UI.setTimeFrameCallback(nullptr); 
         UI.setSignalPrefCallback(nullptr); 
         UI.setModeCallback(nullptr);
+        UI.setOscilloscopeModeCallback(nullptr);
     }
 
     // scans for rp2040
@@ -475,6 +484,31 @@ public:
         return ok;
     }
 
+    bool setOscilloscopeMode(int mode){
+        HANDLE target = hStream;
+        bool openedTemp = false;
+
+        if (target == INVALID_HANDLE_VALUE) {
+            if (!rpConnected || rpPortName.empty()) return false;
+            target = openAndConfigureSerial(rpPortName);
+            if (target == INVALID_HANDLE_VALUE) return false;
+            setSerialTimeouts(target, 50, 100, 50);
+            openedTemp = true;
+        }
+
+        uint8_t byteToSend;
+
+        switch(mode){
+            case 0: byteToSend = ossRollByte; break;
+            case 1: byteToSend = ossTriggerByte; break;
+            case 2: byteToSend = ossRecordByte; break;
+            default: byteToSend = ossRollByte;
+        }
+
+        bool ok = sendCommand(target, byteToSend);
+        if (openedTemp) CloseHandle(target);
+        return ok;
+    }
 
     const size_t USB_HEADER_WORDS = 9; // [0]=0x1388, [1]=voltageMode, [2]=min_adc, [3]=max_adc, [4&5]=time period, [6&7]=duty cycle, [8]=number of data words
 
@@ -587,7 +621,7 @@ public:
                     }
                 }
 
-                //printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
+                printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
 
                 UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
             } else {

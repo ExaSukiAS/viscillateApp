@@ -1,43 +1,3 @@
-0:01:49 Microsoft.UnloadController.IsUnclosableApp_IsNotWebApp
-0:01:49 Microsoft.UnloadController.HasCompletedUnloadProcessing_True
-0:01:49 Microsoft.Shutdown.TabStripModel.CloseAllTabs
-0:01:49 Microsoft.Shutdown.TabStripModel.CloseTabs
-0:01:49 Microsoft.Shutdown.TabStripModel.CloseTabs_EdgeBeforeClosingAllTabs
-0:01:49 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl
-0:01:49 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_TabClosable
-0:01:49 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_ClosingAll
-0:01:49 Microsoft.Shutdown.TabStripModel.CloseWebContentses
-0:01:49 Microsoft.Shutdown.TabStripModel.CloseWebContentses_FastShutdown
-0:01:49 Microsoft.Shutdown.TabStripModel.RunUnloadListenerBeforeClosing_false
-0:01:49 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_ClosedAll
-0:01:49 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
-0:01:49 Microsoft.UnloadController.ClearUnloadState
-0:01:49 Browser2 Close Tab2 at 0
-0:01:49 DevTools_Close
-0:01:49 Microsoft.UnloadController.IsUnclosableApp_IsNotWebApp
-0:01:49 Microsoft.UnloadController.HasCompletedUnloadProcessing_True
-0:01:49 Microsoft.Shutdown.OnWindowClosing
-0:01:49 Microsoft.UnloadController.IsUnclosableApp_IsNotWebApp
-0:01:49 Microsoft.UnloadController.HasCompletedUnloadProcessing_True
-0:01:49 Microsoft.Shutdown.OnWindowClosing_MaybeClearBrowsingDataOnExit
-0:01:49 Microsoft.Shutdown.OnWindowClosing_ClearBrowsingDataOnExitNotInProgress
-0:01:49 Microsoft.Shutdown.OnWindowClosingPostClearBrowsingData_NoBrowsingDataCleared
-0:01:49 Widget Closed: BrowserWidget
-0:01:49 Microsoft.UnloadController.TabStripEmpty
-0:01:49 Microsoft.UnloadController.HasCompletedUnloadProcessing_True
-0:01:49 Microsoft.Shutdown.OnWindowClosing
-0:01:49 Microsoft.Shutdown.OnWindowClosing_DeleteScheduled
-0:01:49 Microsoft.Browser_Removed
-0:02:20 Microsoft.Shutdown.OnWindowClosing
-0:00:00 Startup
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
-0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
-0:00:00 Microsoft.DataDeletionHelper.Begin_Synchronous
-0:00:00 Microsoft.DataDeletionHelper.Begin_Cookies
-0:00:00 Microsoft.DataDeletionHelper.Begin_CdmStorage
-0:00:00 Microsoft.DataDeletionHelper.Begin_Quota
-0:00:00 Microsoft.DataDeletionHelper.Begin_LocalStorage
-0:00:00 Microsoft.DataDeletionHelper.Begin_SessionStorage
 0:00:00 Microsoft.DataDeletionHelper.Begin_DeviceBoundSessions
 0:00:00 Microsoft.DataDeletionHelper.End_Synchronous
 0:00:00 Microsoft.DataDeletionHelper.Begin_Synchronous
@@ -55,19 +15,53 @@
 0:00:00 Browser1 Insert active Tab1 at 0
 0:00:00 Tab1 StartNav1 #auto_toplevel
 0:00:00 Microsoft.DataDeletionHelper.End_DeviceBoundSessions
-0:00:00 Microsoft.DataDeletionHelper.End_Cookies
 0:00:00 Microsoft.DataDeletionHelper.End_CdmStorage
+0:00:00 Microsoft.DataDeletionHelper.End_Cookies
 0:00:00 Microsoft.DataDeletionHelper.End_CdmStorage
 0:00:00 Microsoft.DataDeletionHelper.End_Cookies
 0:00:00 Microsoft.DataDeletionHelper.End_LocalStorage
 0:00:00 Microsoft.DataDeletionHelper.End_LocalStorage
+0:00:00 Microsoft.DataDeletionHelper.End_SessionStorage
+0:00:00 Microsoft.DataDeletionHelper.End_SessionStorage
 0:00:00 Tab1 StartNav2 #typed
-0:00:00 Microsoft.DataDeletionHelper.End_SessionStorage
-0:00:00 Microsoft.DataDeletionHelper.End_SessionStorage
 0:00:00 Tab1 FinishNav1
 0:00:00 Tab1 PageLoad
 0:00:02 Tab1 FinishNav2
 0:00:02 Tab1 PageLoad
+0:00:06 Widget Closed: TooltipAura
+0:01:04 Widget Closed: TooltipAura
+0:01:39 Widget Closed: TooltipAura
+0:01:55 Widget Closed: TooltipAura
+0:04:21 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
+0:00:00 Startup
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpEphemeralProfiles
+0:00:00 Microsoft.DeleteProfileHelper.CleanUpDeletedProfiles
+0:00:00 Microsoft.BrowserList.AddBrowser
+0:00:00 Browser1 Insert active Tab1 at 0
+0:00:00 Tab1 StartNav1 #auto_toplevel
+0:00:00 Tab1 StartNav2 #typed
+0:00:00 Tab1 FinishNav1
+0:00:00 Tab1 PageLoad
+0:00:02 Tab1 FinishNav2
+0:00:02 Tab1 PageLoad
+0:01:05 Widget Closed: TooltipAura
+0:01:28 Widget Closed: TooltipAura
+0:02:22 Widget Closed: TooltipAura
+0:02:32 Widget Closed: TooltipAura
+0:02:53 Widget Closed: TooltipAura
+0:03:09 Widget Closed: TooltipAura
 0:03:36 Widget Closed: TooltipAura
-0:05:25 Widget Closed: TooltipAura
-0:05:36 Microsoft.Shutdown.OnWindowClosing
+0:04:18 Widget Closed: TooltipAura
+0:05:03 Widget Closed: TooltipAura
+0:05:08 Widget Closed: TooltipAura
+0:05:12 Widget Closed: TooltipAura
+0:05:13 Widget Closed: TooltipAura
+0:05:27 Widget Closed: TooltipAura
+0:05:34 Widget Closed: TooltipAura
+0:06:53 Widget Closed: TooltipAura
+0:07:18 Widget Closed: TooltipAura
+0:08:18 Widget Closed: TooltipAura
+0:08:19 Widget Closed: TooltipAura
+0:10:25 Widget Closed: TooltipAura
+0:10:46 Widget Closed: 
+0:10:51 Microsoft.Shutdown.OnWindowClosing

@@ -34,10 +34,11 @@
             <div class="sigMode" id="modePeak" title="Preserves all peaks and fluctuations; moderate voltage accuracy">Peak Detection</div>
         </div>
 
-        <div class="triggerModeContainer"> <!--states: inactive or ""-->
-            <div class="highlightPillTrigger roll"></div> <!--states: trigger or roll-->
-            <div class="trigMode active" id="modeRoll" title="Scroll slow signals continuously left-to-right">Roll</div> 
-            <div class="trigMode" id="modeTrig" title="Lock waveform to a rising or falling edge">Trigger</div>
+        <div class="ossModeContainer"> <!--states: inactive or ""-->
+            <div class="highlightPillOssMode roll"></div> <!--states: trigger, roll, or record-->
+            <div class="ossMode active" id="modeRoll" title="Scroll slow signals continuously left-to-right">Roll</div> 
+            <div class="ossMode" id="modeTrig" title="Lock waveform to a rising or falling edge">Trigger</div>
+            <div class="ossMode" id="modeRecord" title="Record a waveform with specific time frame and conditions">Record</div>
         </div>
 
         <button class="playPauseBtn inactive" title="Play/Pause the graph"> <!--states: inactive or ""-->

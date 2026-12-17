@@ -194,7 +194,7 @@ export function updateVoltmeterReading(voltage){
     document.querySelector(".voltmeter-voltage").innerHTML = `${voltage}V`;
 }
 
-export function navitageToPage(page){
+export function navigateToPage(page){
     const voltmeterPage = document.querySelector(".main-voltmeter");
     const oscilloscopePage = document.querySelector(".main-oscilloscope");
     const generatorPage = document.querySelector(".main-generator");
@@ -206,7 +206,7 @@ export function navitageToPage(page){
     const modeGeneratorBtn = document.querySelector("#modeGenerator");
 
     const signalPreferencesContainer = document.querySelector(".signalPreferencesContainer");
-    const triggerModeContainer = document.querySelector(".triggerModeContainer");
+    const ossModeContainer = document.querySelector(".ossModeContainer");
 
     if(page === 'voltmeter'){
         voltmeterPage.classList.remove("inactive");
@@ -215,12 +215,12 @@ export function navitageToPage(page){
 
         highlightPill.classList.remove("oscilloscope");
         highlightPill.classList.remove("generator");
-
         highlightPill.classList.add("voltmeter");
+
         oscilloscopePage.classList.add("inactive");
 
         signalPreferencesContainer.classList.add("inactive");
-        triggerModeContainer.classList.add("inactive");
+        ossModeContainer.classList.add("inactive");
 
         modeOssBtn.classList.remove("active");
         modeVoltBtn.classList.add("active");
@@ -237,7 +237,7 @@ export function navitageToPage(page){
         voltmeterPage.classList.add("inactive");
 
         signalPreferencesContainer.classList.remove("inactive");
-        triggerModeContainer.classList.remove("inactive");
+        ossModeContainer.classList.remove("inactive");
 
         modeOssBtn.classList.add("active");
         modeVoltBtn.classList.remove("active");
@@ -252,7 +252,7 @@ export function navitageToPage(page){
 
         highlightPill.classList.add("generator");
         signalPreferencesContainer.classList.add("inactive");
-        triggerModeContainer.classList.add("inactive");
+        ossModeContainer.classList.add("inactive");
 
         modeOssBtn.classList.remove("active");
         modeVoltBtn.classList.remove("active");
@@ -279,20 +279,32 @@ export function changeSignalPref(mode){
     }
 }
 
-export function changeTriggerMode(mode){
-    const highlightPillTrigger = document.querySelector(".highlightPillTrigger");
+export function changeOscilloscopeMode(mode){
+    const highlightPillOssMode = document.querySelector(".highlightPillOssMode");
     const modeRoll = document.querySelector("#modeRoll");
     const modeTrig = document.querySelector("#modeTrig");
+    const modeRecord = document.querySelector("#modeRecord");
 
     if(mode === 'roll'){
-        highlightPillTrigger.classList.remove("trigger");
-        highlightPillTrigger.classList.add("roll");
+        highlightPillOssMode.classList.remove("trigger");
+        highlightPillOssMode.classList.remove("record");
+        highlightPillOssMode.classList.add("roll");
         modeRoll.classList.add("active");
         modeTrig.classList.remove("active");
-    } else {
-        highlightPillTrigger.classList.remove("roll");
-        highlightPillTrigger.classList.add("trigger");
-        modeTrig.classList.add("active");
+        modeRecord.classList.remove("active");
+    } else if(mode === 'trigger'){
+        highlightPillOssMode.classList.remove("roll");
+        highlightPillOssMode.classList.remove("record");
+        highlightPillOssMode.classList.add("trigger");
         modeRoll.classList.remove("active");
+        modeTrig.classList.add("active");
+        modeRecord.classList.remove("active");
+    } else if(mode === 'record'){
+        highlightPillOssMode.classList.remove("roll");
+        highlightPillOssMode.classList.remove("trigger");
+        highlightPillOssMode.classList.add("record");
+        modeRecord.classList.add("active");
+        modeRoll.classList.remove("active");
+        modeTrig.classList.remove("active");
     }
 }
