@@ -1,4 +1,5 @@
 import { changeDisplayTimeFrame, changeGraphVoltageRange } from "./graph.js";
+import { observeInputChanges } from "./HTMLinputObserver.js";
 
 export const elements = [
     {
@@ -49,58 +50,6 @@ const debounce = (fn, delay = 300) => {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => fn(...args), delay);
     };
-};
-
-// Calls callback on both user input and programmatic JS value changes
-const observeInputChanges = (input, callback) => {
-    if (!input) return;
-
-    const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-    const valueAsNumberDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "valueAsNumber");
-
-    // User interactions
-    input.addEventListener("input", callback);
-    input.addEventListener("change", callback);
-
-    // Programmatic: input.value = ...
-    Object.defineProperty(input, "value", {
-        get() {
-            return valueDesc.get.call(this);
-        },
-        set(val) {
-            const prev = valueDesc.get.call(this);
-            valueDesc.set.call(this, val);
-            if (valueDesc.get.call(this) !== prev) {
-                callback();
-            }
-        }
-    });
-
-    // Programmatic: input.valueAsNumber = ...
-    Object.defineProperty(input, "valueAsNumber", {
-        get() {
-            return valueAsNumberDesc.get.call(this);
-        },
-        set(val) {
-            const prev = valueAsNumberDesc.get.call(this);
-            valueAsNumberDesc.set.call(this, val);
-            if (!Object.is(valueAsNumberDesc.get.call(this), prev)) {
-                callback();
-            }
-        }
-    });
-
-    // Programmatic: input.stepUp() / input.stepDown()
-    ["stepUp", "stepDown"].forEach((method) => {
-        const original = HTMLInputElement.prototype[method];
-        input[method] = function (...args) {
-            const prev = valueDesc.get.call(this);
-            original.apply(this, args);
-            if (valueDesc.get.call(this) !== prev) {
-                callback();
-            }
-        };
-    });
 };
 
 // Adds the functionality to continuously increase/decrease the value in an input when the user holds the + or - button
@@ -179,7 +128,7 @@ const debouncedVoltageChange = debounce(() => {
     elements[0].currentValue = voltRange;
     elements[1].currentValue = voltOffset;
     changeGraphVoltageRange(-voltRange + voltOffset, voltRange + voltOffset);
-}, 300);
+});
 
 const debouncedTimeFrameChange = debounce(() => {
     const timeFrame = elements[2].valueInput.valueAsNumber / elements[2].currentScale;

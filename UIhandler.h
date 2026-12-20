@@ -9,16 +9,22 @@
 #include <dwmapi.h>
 #include <vector>
 #include <sstream>
+#include <iostream>
+#include <atomic> 
 #include "resource.h" 
 #include <functional>
 
 #pragma comment(lib, "dwmapi.lib")
+
+class RPSerial;
 
 using namespace Microsoft::WRL;
 inline constexpr LPCWSTR appTitle = L"Viscillate";
 
 class UIhandler {
 private:
+    RPSerial* serial = nullptr;
+
     HWND hWnd = nullptr;
     wil::com_ptr<ICoreWebView2Environment> environment;
     ComPtr<ICoreWebView2Controller> controller;
@@ -32,12 +38,6 @@ private:
 
     size_t currentFloatOffset = 0; 
     const size_t maxSamplesPerSharedBuffer = 280000; // max samples the shared memory buffer can hold
-
-    // UIhandler has access to these functions from serial.h
-    std::function<bool(double)> setTimeFrame;
-    std::function<bool(bool)> setSignalPref;
-    std::function<bool(int)> setMode;
-    std::function<bool(int)> setOscilloscopeMode;
 
     // windows message queues for sending IPC messages to JS from outside main thread
     #define WM_SCOPE_SYNC (WM_USER + 1)
@@ -183,82 +183,30 @@ private:
     }
 
     // handles incoming IPC messages from JS
-    void handleJSIPCmsg(std::wstring msg){
-        std::vector<std::wstring> msgParts = splitWstring(msg, L':');
-        if (msgParts[0] == L"ready") {
-            setupSharedBuffer(); // JS is ready, now safe to send shared buffer
-            isJSinitialized = true;
-        } else if (msgParts[0] == L"graphSettings") {
-            // Handle graph settings update
-            graphTimeFrame = std::stof(msgParts[1]);
-
-            if(setTimeFrame) {
-                if(setTimeFrame(graphTimeFrame)){
-                    std::cout << "[UIhandler] Time frame updated to: " << graphTimeFrame << " ms" << std::endl;
-                } else {
-                    std::cout << "[UIhandler] Time frame update rejected by RPSerial." << std::endl;
-                }
-            } else {
-                std::cerr << "setTimeFrame callback not set!" << std::endl;
-            }
-        } else if (msgParts[0] == L"signalPref") {
-            // Handle signal preference update
-            std::wstring pref = msgParts[1];
-            std::cout << "[UIhandler] Signal preference updated to: " << std::string(pref.begin(), pref.end()) << std::endl;
-
-            if(pref == L"hiRes"){
-                setSignalPref(0); // 0 for high-resolution mode
-                currentSignalPref = 0;
-            } else if(pref == L"peak"){
-                setSignalPref(1); // 1 for peak detection mode
-                currentSignalPref = 1;
-            }
-        } else if (msgParts[0] == L"mode"){
-            // Handle mode update
-            std::wstring mode = msgParts[1];
-            std::cout << "[UIhandler] Signal preference updated to: " << std::string(mode.begin(), mode.end()) << std::endl;
-
-            if(mode == L"oscilloscope"){
-                setMode(1); 
-                isOscilloscopeMode = true;
-            } else if(mode == L"voltmeter"){
-                setMode(2); 
-                isOscilloscopeMode = false;
-            } else if(mode == L"pause"){
-                setMode(3); 
-            } else if(mode == L"play"){
-                setMode(isOscilloscopeMode ? 1 : 2); // update with the current active mode in UI
-            }
-        } else if (msgParts[0] == L"oscilloscopeMode"){
-            // Handle mode update
-            int oscilloscopeMode;
-            if(msgParts[1] == L"roll"){
-                oscilloscopeMode = 0; // set roll mode
-            } else if(msgParts[1] == L"trigger"){
-                oscilloscopeMode = 1; // set trigger mode
-            } else if(msgParts[1] == L"record"){
-                oscilloscopeMode = 2; // set recording mode
-            }
-
-            setOscilloscopeMode(oscilloscopeMode);
-
-            std::cout << "[UIhandler] Oscilloscope mode updated to: " << std::string(msgParts[1].begin(), msgParts[1].end()) << std::endl;
-        }
-    }
+    // DECLERATION AVAILABLE IN UIhandler.cpp
+    void handleJSIPCmsg(std::wstring msg);
 
 public:
     std::atomic<bool> isJSinitialized = false; // flag to indicate is javascript is initialized
 
-    // UI graph settings
-    float graphTimeFrame = 100; // in ms
-
-    int currentSignalPref = 0; // default signal preference (0 for hi-res, 1 for peak)
-
     const int maxPointsPerGraphFrame = 1000; // max number of points on a single frame of the graph
 
-    bool isOscilloscopeMode = true; // true -> oscilloscope mode, false -> voltmeter mode
+    struct device_settings{
+        volatile uint8_t device_mode = 0; // 0 -> oscilloscope, 1 -> voltmeter
+        volatile bool signal_mode = 0; // 1 -> peak detection mode, 0 -> Hi-Res mode
+        volatile uint8_t oscilloscope_mode = 0; // 0 -> roll mode, 1 -> trigger mode, 2 -> record mode
+        volatile float screen_time_frame = 100; // display time frame in ms
+        volatile bool is_trigger_edge_rising = 1; // 1 -> rising edge, 0 -> falling edge
+        volatile bool is_trigger_type_auto = 1; // 1 -> auto, 0 -> manual
+        volatile float trigger_threshold = 0; // trigger threshold voltage
+    };
+    device_settings settings; 
 
     UIhandler() {}
+
+    void setSerial(RPSerial* s) {
+        serial = s;
+    }
 
     // launches the UI in webview2
     void launch() {
@@ -346,24 +294,5 @@ public:
         MultiByteToWideChar(CP_UTF8, 0, &message[0], (int)message.size(), &wstr[0], size_needed);
         
         sendMessageToJS(wstr); // Pass to the wide-string version
-    }
-
-    // Sets the callback function for updating the time frame
-    void setTimeFrameCallback(std::function<bool(double)> callback) {
-        setTimeFrame = callback;
-    }
-
-    // Sets the callback function for updating the signal preference
-    void setSignalPrefCallback(std::function<bool(bool)> callback) {
-        setSignalPref = callback;
-    }
-
-    // Sets the callback function for updating the device mode
-    void setModeCallback(std::function<bool(int)> callback){
-        setMode = callback;
-    }
-
-    void setOscilloscopeModeCallback(std::function<bool(bool)> callback){
-        setOscilloscopeMode = callback;
     }
 };

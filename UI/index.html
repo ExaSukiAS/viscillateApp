@@ -13,6 +13,7 @@
     <script type="module" src="graphSettingsHandler.js"></script>
     <script type="module" src="graph.js"></script>
     <script type="module" src="generatorGraph.js"></script>
+    <script type="module" src="triggerModeHandler.js"></script>
   </head>
   <body>
     <div class = "head">
@@ -130,7 +131,7 @@
                 <div class="element-value-controller">
                   <button class="decrease-button" id="timeDecrease">-</button>
                   <div class="element-value">
-                    <input class="value" type="number" step="0.5" id="timeFrameValue" value="100" max="5000" min="0.01" />
+                    <input class="value" type="number" step="0.5" id="timeFrameValue" value="100" max="15000" min="0.01" />
                     <div class="unit" id="timeUnitShow">ms</div>
                   </div>
                   <button class="increase-button" id="timeIncrease">+</button>
@@ -139,6 +140,112 @@
               <div class="settings-unit-picker">
                 <button class="unit-button" id="timeUnit1">µs</button> <!--states: active or ""-->
                 <button class="unit-button active" id="timeUnit2">ms</button> <!--states: active or ""-->
+              </div>
+            </div>
+          </div>
+          <div class="horizontalDivider"></div>
+          <div class="triggerConditionContainer inactive"> <!--states: inactive or ""-->
+            <div class="title">Trigger Conditions</div>
+            <div class="trigger-option">
+              <div class="label">Trigger Edge</div>
+              <select id="triggerEdgeSelect" class="select-input">
+                <option value="rising" selected>RISING</option>
+                <option value="falling">FALLING</option>
+              </select>
+            </div>
+            <div class="trigger-option">
+              <div class="label">Trigger Level</div>
+              <div class="trigger-select">
+                <select id="triggerTypeSelect" class="select-input">
+                  <option value="auto" selected>AUTO</option>
+                  <option value="manual">MANUAL</option>
+                </select>
+                <div class="trigger-manual-options inactive" id="triggerManualOptions"> <!--status: inactive or ""-->
+                  <div class="element-value-controller">
+                    <div class="element-value">
+                      <input class="value" type="number" step="1" id="triggerLevelValue" value="0" max="60" min="-60"/>
+                      <div class="unit" id="triggerUnitShow">V</div>
+                    </div>
+                  </div>
+                  <div class="trigger-level-unit-picker">
+                    <button class="unit-button" id="triggerVoltUnit1">mV</button> <!--states: active or ""-->
+                    <button class="unit-button active" id="triggerVoltUnit2">V</button> <!--states: active or ""-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="recordLogicsContainer inactive"> <!--states: inactive or ""-->
+            <div class="title">Recording Logics</div>
+            <div class="recording-element">
+              <div class="label">Start When:</div>
+              <div class="main-element">
+                <select id="recordingStartSelect" class="select-input">
+                  <option value="rising" selected>RISING Edge</option>
+                  <option value="falling">FALLING Edge</option>
+                  <option value="either">Either Edge</option>
+                  <option value="pulseShorter">Pulse Shorter Than</option>
+                </select>
+                <div class="manual-options"> <!--status: inactive or ""-->
+                  <div class="element-value-controller">
+                    <div class="element-value">
+                      <input class="value" type="number" step="1" id="startPulseWidth" value="0" max="70" min="-70"/>
+                      <div class="unit" id="startPulseWidthUnitShow">ms</div>
+                    </div>
+                  </div>
+                  <div class="unit-picker">
+                    <button class="unit-button" id="startPulseWidthUnit1">ms</button> <!--states: active or ""-->
+                    <button class="unit-button active" id="startPulseWidthUnit2">µs</button> <!--states: active or ""-->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="recording-element flexRow">
+              <div class="label">Pre-Trigger History</div>
+              <div class="main-element">
+                <div class="manual-options startAlign"> <!--status: inactive or ""-->
+                  <div class="element-value-controller">
+                    <div class="element-value">
+                      <input class="value" type="number" step="1" id="preTriggerHistory" value="10" max="100" min="0"/>
+                      <div class="unit">%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="recording-element flexRow">
+              <div class="label">Post-Trigger Persistence</div>
+              <div class="main-element">
+                <div class="manual-options startAlign"> <!--status: inactive or ""-->
+                  <div class="element-value-controller">
+                    <div class="element-value">
+                      <input class="value" type="number" step="1" id="postTriggerPersistence" value="10" max="100" min="0"/>
+                      <div class="unit">%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="recording-element">
+              <div class="label">Stop When:</div>
+              <div class="main-element">
+                <select id="recordingStartSelect" class="select-input">
+                  <option value="rising" selected>RISING Edge</option>
+                  <option value="falling">FALLING Edge</option>
+                  <option value="pulseShorter">After Duration</option>
+                </select>
+                <div class="manual-options"> <!--status: inactive or ""-->
+                  <div class="element-value-controller">
+                    <div class="element-value">
+                      <input class="value" type="number" step="1" id="startPulseWidth" value="0" max="70" min="-70"/>
+                      <div class="unit" id="startPulseWidthUnitShow">ms</div>
+                    </div>
+                  </div>
+                  <div class="unit-picker">
+                    <button class="unit-button" id="startPulseWidthUnit1">ms</button> <!--states: active or ""-->
+                    <button class="unit-button active" id="startPulseWidthUnit2">µs</button> <!--states: active or ""-->
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -187,7 +294,7 @@
         <div class="vertical-divider"></div>
         <div class="bit-selector">
           <div class="label">Bit Depth</div>
-          <select id="bitSelect">
+          <select id="bitSelect" class="select-input>
             <option value="2">2-bit</option>
             <option value="4">4-bit</option>
             <option value="6">6-bit</option>

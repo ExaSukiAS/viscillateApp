@@ -1,3 +1,5 @@
+#pragma once
+
 #include <iostream>
 #include <vector>
 #include <string>
@@ -6,12 +8,15 @@
 #include <devguid.h>
 #include <regex>
 #include <cstdint>
+#include <cstring>
 #include "UIhandler.h"
 #include <algorithm>
 #include <iomanip>
 #include <chrono>
 
 #pragma comment(lib, "setupapi.lib")
+
+constexpr uint16_t SCREEN_POINTS_CAP = 2000;
 
 class RPSerial {
 private:
@@ -25,11 +30,19 @@ private:
     uint8_t calibConstReqByte = 0x04;
     uint8_t pingByte = 0x05;
     uint8_t timeFrameSetByte = 0x06;
+
     uint8_t peakDetectionByte = 0x0B;
     uint8_t oversamplingByte = 0x0C;
+
     uint8_t ossRollByte = 0x0D;
     uint8_t ossTriggerByte = 0x0E;
     uint8_t ossRecordByte = 0x0F;
+
+    uint8_t triggerRisingSetByte = 0x10;
+    uint8_t triggerFallingSetByte = 0x11;
+    uint8_t triggerAutoByte = 0x12;
+    uint8_t triggerManualByte = 0x13;
+    uint8_t triggerThreshSetByte = 0x14;
 
     // RP2040 states and ports
     bool rpConnected = false;
@@ -46,6 +59,16 @@ private:
     std::chrono::steady_clock::time_point last_analytics_update_time; // last time when JS was notified about signal analytics
 
     float min_volt, max_volt, period_ms, duty_cycle,  frequency, vpp; // signal analytics variables
+
+    float voltArray_trigger[SCREEN_POINTS_CAP]; // stores the actual input voltages in TRIGGER mode for a complete single frame
+    uint16_t voltArray_trigger_elements_written = 0; // number of elements written to voltArray_trigger
+
+    uint8_t voltageMode = 0; // current rp2040 voltage mode 
+
+    struct TEMP_hStream{
+        HANDLE target;
+        bool openedTemp;
+    };
 
     // Builds and writes a strict 9-byte little-endian packet sent to the rp2040: [cmd, b0, b1, b2, b3, b4, b5, b6, b7]
     bool sendCommand(HANDLE hSerial, uint8_t cmd, double payload = 0) {
@@ -233,40 +256,44 @@ private:
         while (ReadFile(hSerial, trash, sizeof(trash), &trashRead, NULL) && trashRead > 0) {}
     }
 
+    // Helper function to create temporary hStream to send small bytes and commands to rp2040
+    TEMP_hStream open_temp_hStream(DWORD readInterval, DWORD readTotalConst, DWORD writeTotalConst, DWORD readTotalMult = 0UL){
+        TEMP_hStream temp_cred;
+
+        temp_cred.target = hStream;
+        temp_cred.openedTemp = false;
+
+        if (temp_cred.target == INVALID_HANDLE_VALUE) {
+            if (!rpConnected || rpPortName.empty()) return temp_cred;
+            temp_cred.target = openAndConfigureSerial(rpPortName);
+            if (temp_cred.target == INVALID_HANDLE_VALUE) return temp_cred;
+            setSerialTimeouts(temp_cred.target, readInterval, readTotalConst, writeTotalConst, readTotalMult);
+            temp_cred.openedTemp = true;
+        } 
+
+        return temp_cred;
+    }
+
+    // Closes scream handle
+    void closeStreamHandle() {
+        if (hStream != INVALID_HANDLE_VALUE) {
+            CloseHandle(hStream);
+            hStream = INVALID_HANDLE_VALUE;
+        }
+    }
+
 public:
     double gains[2] = {0.0, 0.0};
     double offsets[2] = {0.0, 0.0};
 
-    RPSerial(int baudRate, UIhandler& ui) : UI(ui) {
-        this->baudRate = baudRate;
-
-        // Give UI access only to setTimeFrame()
-        UI.setTimeFrameCallback([this](double newTimeFrame) {
-            return this->setTimeFrame(newTimeFrame);
-        });
-
-        // Give UI access only to setSignalPref()
-        UI.setSignalPrefCallback([this](bool newSignalPref) {
-            return this->setSignalPref(newSignalPref);
-        });
-
-        // Give UI access only to setMode()
-        UI.setModeCallback([this](int newMode) {
-            return this->setMode(newMode);
-        });
-
-        // Give UI access only to setOscilloscopeMode()
-        UI.setOscilloscopeModeCallback([this](int newMode) {
-            return this->setOscilloscopeMode(newMode);
-        });
+    RPSerial(int baudRate, UIhandler& ui) : baudRate(baudRate), UI(ui) {
+        UI.setSerial(this);
     }
 
     // Safe cleanup if serial is destroyed before UI
-     ~RPSerial() {
-        UI.setTimeFrameCallback(nullptr); 
-        UI.setSignalPrefCallback(nullptr); 
-        UI.setModeCallback(nullptr);
-        UI.setOscilloscopeModeCallback(nullptr);
+    ~RPSerial() {
+        UI.setSerial(nullptr);
+        closeStreamHandle();
     }
 
     // scans for rp2040
@@ -375,8 +402,9 @@ public:
     }
 
 
-    // requests rp2040 to initiate continuous ADC data streaming
-    bool requestADCstream(bool voltmeterMode = false) {
+    // Sets the mode to oscilloscope or voltmeter
+    // mode -> 0 for oscilloscope, 1 for voltmeter
+    bool setDeviceMode(int mode) {
         if (!rpConnected || rpPortName.empty()) return false;
 
         if (hStream != INVALID_HANDLE_VALUE) {
@@ -390,8 +418,18 @@ public:
         drainRxBuffer(hStream);
         setSerialTimeouts(hStream, MAXDWORD, 10, 50, MAXDWORD);
 
-        uint8_t cmd = voltmeterMode ? voltmeterStreamByte : oscilloscopeStreamByte;
-        if (!sendCommand(hStream, cmd, 0)) {
+        uint8_t byteToSend;
+        switch(mode){
+            case 0: byteToSend = oscilloscopeStreamByte; break;
+            case 1: byteToSend = voltmeterStreamByte; break;
+            default: byteToSend = 0x01;
+        }
+
+        bool ok = sendCommand(hStream, byteToSend, 0);
+
+        if(ok){
+            UI.settings.device_mode = mode;
+        } else {
             std::cout << "Error requesting RP2040 for ADC stream\n";
             CloseHandle(hStream);
             hStream = INVALID_HANDLE_VALUE;
@@ -402,99 +440,64 @@ public:
         return true;
     }
 
+    bool stopADCstream(){
+        if (!rpConnected || rpPortName.empty()) return false;
+
+        if (hStream != INVALID_HANDLE_VALUE) {
+            CloseHandle(hStream);
+            hStream = INVALID_HANDLE_VALUE;
+        }
+
+        hStream = openAndConfigureSerial(rpPortName);
+        if (hStream == INVALID_HANDLE_VALUE) return false;
+
+        drainRxBuffer(hStream);
+        setSerialTimeouts(hStream, MAXDWORD, 10, 50, MAXDWORD);
+
+        bool ok = sendCommand(hStream, streamStopByte, 0);
+
+        if(!ok){
+            std::cout << "Error requesting RP2040 for ADC stream\n";
+            CloseHandle(hStream);
+            hStream = INVALID_HANDLE_VALUE;
+            return false;
+        }
+
+        streamRXBuffer.clear();
+        return true; 
+    }
+
     // informs the RP2040 about the desired time frame for the oscilloscope. 
     // The RP2040 will then adjust its min/max decimation factor accordingly.
     bool setTimeFrame(double timeFrame) {
-        HANDLE target = hStream;
-        bool openedTemp = false;
-
-        if (target == INVALID_HANDLE_VALUE) {
-            if (!rpConnected || rpPortName.empty()) return false;
-            target = openAndConfigureSerial(rpPortName);
-            if (target == INVALID_HANDLE_VALUE) return false;
-            setSerialTimeouts(target, 50, 100, 50);
-            openedTemp = true;
-        }
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
 
         timeFrame = timeFrame * 1000.0f; // Convert ms to microseconds
 
-        bool ok = sendCommand(target, timeFrameSetByte, timeFrame);
-        if (openedTemp) CloseHandle(target);
+        bool ok = sendCommand(temp_hStream.target, timeFrameSetByte, timeFrame);
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.screen_time_frame = timeFrame;
         return ok;
     }
 
     // Sets the signal preference for the oscilloscope. The RP2040 will then adjust its data processing accordingly.
     // pref -> true for peak detection, false for high-resolution mode
     bool setSignalPref(bool pref){
-        HANDLE target = hStream;
-        bool openedTemp = false;
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
 
-        if (target == INVALID_HANDLE_VALUE) {
-            if (!rpConnected || rpPortName.empty()) return false;
-            target = openAndConfigureSerial(rpPortName);
-            if (target == INVALID_HANDLE_VALUE) return false;
-            setSerialTimeouts(target, 50, 100, 50);
-            openedTemp = true;
-        }
-
-        bool ok = sendCommand(target, pref ? peakDetectionByte : oversamplingByte); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
-        if (openedTemp) CloseHandle(target);
+        bool ok = sendCommand(temp_hStream.target, pref ? peakDetectionByte : oversamplingByte); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.signal_mode = pref;
         return ok;
     }
 
-    // Sets the mode to oscilloscope or voltmeter
-    // mode -> 1 for oscilloscope, 2 for voltmeter and 3 for stop streaming
-    bool setMode(int mode){
-        HANDLE target = hStream;
-        bool openedTemp = false;
-
-        if (target == INVALID_HANDLE_VALUE) {
-            if (!rpConnected || rpPortName.empty()) return false;
-            target = openAndConfigureSerial(rpPortName);
-            if (target == INVALID_HANDLE_VALUE) return false;
-            setSerialTimeouts(target, 50, 100, 50);
-            openedTemp = true;
-        }
-
-        uint8_t byteToSend;
-
-        switch(mode){
-            case 1: byteToSend = oscilloscopeStreamByte; break;
-            case 2: byteToSend = voltmeterStreamByte; break;
-            case 3: byteToSend = streamStopByte; break;
-            default: byteToSend = 0x01;
-        }
-
-        bool ok = sendCommand(target, byteToSend); // rp2040 expects 0x01 for oscilloscope mode, 0x02 for voltmeter mode, and 0x03 for stopping stream
-        if (openedTemp) CloseHandle(target);
-
-        if(mode == 3){ // Update the UI with the latest signal analytics data for the latest frame
-            std::ostringstream jsMessage;
-            jsMessage << "signalAnalytics:"
-                    << max_volt << ","
-                    << min_volt << ","
-                    << vpp << ","
-                    << frequency << ","
-                    << period_ms << ","
-                    << duty_cycle;
-
-            UI.sendMessageToJS(jsMessage.str());
-        }
-
-        return ok;
-    }
-
+    // Sets oscilloscope mode to roll, trigger or record
+    // 0 -> roll, 1 -> trigger, 2 -> record
     bool setOscilloscopeMode(int mode){
-        HANDLE target = hStream;
-        bool openedTemp = false;
-
-        if (target == INVALID_HANDLE_VALUE) {
-            if (!rpConnected || rpPortName.empty()) return false;
-            target = openAndConfigureSerial(rpPortName);
-            if (target == INVALID_HANDLE_VALUE) return false;
-            setSerialTimeouts(target, 50, 100, 50);
-            openedTemp = true;
-        }
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
 
         uint8_t byteToSend;
 
@@ -505,12 +508,48 @@ public:
             default: byteToSend = ossRollByte;
         }
 
-        bool ok = sendCommand(target, byteToSend);
-        if (openedTemp) CloseHandle(target);
+        bool ok = sendCommand(temp_hStream.target, byteToSend);
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.oscilloscope_mode = mode;
         return ok;
     }
 
-    const size_t USB_HEADER_WORDS = 9; // [0]=0x1388, [1]=voltageMode, [2]=min_adc, [3]=max_adc, [4&5]=time period, [6&7]=duty cycle, [8]=number of data words
+    // Sets trigger edge in trigger mode to RISING or FALLING
+    // true -> RISING, false -> FALLING
+    bool setTriggerEdge(bool edge){
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
+
+        bool ok = sendCommand(temp_hStream.target, edge ? triggerRisingSetByte : triggerFallingSetByte);
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.is_trigger_edge_rising = edge;
+        return ok;
+    }
+
+    // Sets trigger type to auto or manual
+    // true -> auto, false -> manual
+    bool setTriggerType(bool type){
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
+
+        bool ok = sendCommand(temp_hStream.target, type ? triggerAutoByte : triggerManualByte);
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.is_trigger_type_auto = type;
+        return ok;
+    }
+
+    // Sets trigger threshold voltage for trigger mode
+    bool setTriggerThreshold(double volt){
+        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
+        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
+
+        bool ok = sendCommand(temp_hStream.target, triggerThreshSetByte, volt);
+        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
+        if(ok) UI.settings.trigger_threshold = volt;
+        return ok;
+    }
+
+    const size_t USB_HEADER_WORDS = 7; // [0]=0x1388, [1]=voltageMode, [2&3]=time period, [4&5]=duty cycle, [6]=number of data words
 
     // Reads available data from RP2040. Intended to be called rapidly in a while loop
     void readADCChunkToSharedBuffer(bool& modeChanged, uint8_t& newMode) {
@@ -540,11 +579,12 @@ public:
                 continue;
             }
 
-            const size_t USB_DATA_WORDS = streamRXBuffer[16] | (streamRXBuffer[17] << 8);
+            const size_t USB_DATA_WORDS = streamRXBuffer[12] | (streamRXBuffer[13] << 8);
             const size_t USB_FRAME_WORDS = USB_HEADER_WORDS + USB_DATA_WORDS;
             const size_t USB_FRAME_BYTES = USB_FRAME_WORDS * sizeof(uint16_t);
 
-            uint16_t voltageMode = streamRXBuffer[2] | (streamRXBuffer[3] << 8);
+            voltageMode = streamRXBuffer[2];
+            bool is_trigger_frame_start = ((streamRXBuffer[3] & 0x01) != 0) && (UI.settings.oscilloscope_mode == 1); // Only consider frame start if in trigger mode
 
             // handle corrupted data 
             if (voltageMode > 1 || USB_DATA_WORDS == 0) {
@@ -565,21 +605,18 @@ public:
             }
 
             // fetch correct gains and offsets
-            double gain = gains[voltageMode]; // divide by 1000 so that we get answers in volts
+            double gain = gains[voltageMode]; 
             double offset = offsets[voltageMode];
 
             // retrive signal analytics
-            min_volt = (streamRXBuffer[4] | (streamRXBuffer[5] << 8)) * gain + offset;
-            max_volt = (streamRXBuffer[6] | (streamRXBuffer[7] << 8)) * gain + offset;
             float period_us  = 0.0f;
             duty_cycle = 0.0f;
-            memcpy(&period_us,  &streamRXBuffer[8],  sizeof(float));
-            memcpy(&duty_cycle, &streamRXBuffer[12], sizeof(float));
+            memcpy(&period_us,  &streamRXBuffer[4],  sizeof(float));
+            memcpy(&duty_cycle, &streamRXBuffer[8], sizeof(float));
             period_ms = period_us / 1000.0f;
             frequency = 1000.0f / period_ms;
-            vpp = max_volt - min_volt;
 
-            if(UI.isOscilloscopeMode){
+            if(UI.settings.device_mode == 0){
                 // Copy safely into aligned uint16_t vector
                 std::vector<uint16_t> packet(USB_FRAME_WORDS);
                 std::memcpy(packet.data(), streamRXBuffer.data(), USB_FRAME_BYTES);
@@ -587,15 +624,16 @@ public:
                 std::vector<float> voltArray; // stores the actual input voltages 
                 voltArray.reserve(USB_DATA_WORDS); // number of voltage points (two consicutive data are min/max pairs)
 
-                if(UI.graphTimeFrame >= 0.5f){
+                if(UI.settings.screen_time_frame >= 0.5f){
                     for (int i = USB_HEADER_WORDS; i < USB_FRAME_WORDS; i++) {
-                        voltArray.push_back(static_cast<float>((packet[i] * gain + offset)));
+                        float volt = static_cast<float>((packet[i] * gain + offset));
+                        voltArray.push_back(volt);
                     }
-                } else { // When graph time fram is < 2ms, the rp2040 still sends data of 2ms (2000 total points, pairs repeated). We need to cut it down to take the first required number of data and share it with UI.
+                } else { // When graph time fram is < 0.5ms, the rp2040 still sends data of 0.5ms (2000 total points, pairs repeated). We need to cut it down to take the first required number of data and share it with UI.
                     const size_t numPairs = USB_DATA_WORDS / 2; // 1000 unique samples in 2ms
 
                     // Clamp timeFrame to a sensible minimum (e.g. at least 1 sample interval = 0.002ms)
-                    double timeFraction = std::clamp(static_cast<double>(UI.graphTimeFrame) / 2.0, 0.001, 1.0);
+                    double timeFraction = std::clamp(static_cast<double>(UI.settings.screen_time_frame) / 2.0, 0.001, 1.0);
                     double spanPairs = numPairs * timeFraction; // Number of unique input samples in the requested time frame
 
                     for (size_t k = 0; k < numPairs; k++) {
@@ -623,11 +661,37 @@ public:
 
                 printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
 
-                UI.shareNewFrame(voltArray.data(), voltArray.size()); // Send data to UI
+                if (UI.settings.oscilloscope_mode == 1) { // Trigger mode
+                    if (is_trigger_frame_start) {
+                        voltArray_trigger_elements_written = 0; // Start fresh at index 0
+                    }
+
+                    // Ignore orphan continuation packets if we haven't seen a frame start yet
+                    if (is_trigger_frame_start || voltArray_trigger_elements_written > 0) {
+                        size_t spaceLeft = (voltArray_trigger_elements_written < 2000)
+                            ? (2000 - voltArray_trigger_elements_written)
+                            : 0;
+                        size_t toCopy = (voltArray.size() < spaceLeft) ? voltArray.size() : spaceLeft;
+
+                        if (toCopy > 0) {
+                            std::memcpy(&voltArray_trigger[voltArray_trigger_elements_written], voltArray.data(), toCopy * sizeof(float));
+                            voltArray_trigger_elements_written += toCopy;
+                        }
+
+                        if (voltArray_trigger_elements_written >= 2000) {
+                            UI.shareNewFrame(voltArray_trigger, 2000);
+                            voltArray_trigger_elements_written = 0;
+                        }
+                    }
+                } else if (UI.settings.oscilloscope_mode == 0) { // Roll mode
+                    voltArray_trigger_elements_written = 0;
+                    UI.shareNewFrame(voltArray.data(), voltArray.size());
+                }
+                
             } else {
-                uint16_t adc = streamRXBuffer[18] | (streamRXBuffer[19] << 8);
+                uint16_t adc = streamRXBuffer[14] | (streamRXBuffer[15] << 8);
                 float voltage = static_cast<float>((adc * gain + offset));
-                // printf("Average voltage: %.2f\n", voltage);
+                printf("Average voltage: %.2f\n", voltage);
 
                 std::ostringstream jsMessage;
                 jsMessage << "voltmeterReading:" << voltage;
@@ -641,12 +705,9 @@ public:
                 last_analytics_update_time = now;
                 std::ostringstream jsMessage;
                 jsMessage << "signalAnalytics:"
-                        << max_volt << ","
-                        << min_volt << ","
-                        << vpp << ","
-                        << frequency << ","
-                        << period_ms << ","
-                        << duty_cycle;
+                          << frequency << ","
+                          << period_ms << ","
+                          << duty_cycle;
 
                 UI.sendMessageToJS(jsMessage.str());
             }

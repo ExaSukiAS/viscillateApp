@@ -67,6 +67,18 @@ input[type=number]::-webkit-outer-spin-button {
   margin: 0;
 }
 
+.select-input {
+  background-color: #11131a;
+  border: 2px solid #2e313b;
+  border-radius: 5px;
+  color: #f8f9fa;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
 body {
   background: #11131a;
   background-size: 100px 100px;
@@ -124,7 +136,7 @@ body {
   justify-content: flex-start;
   align-items: center;
   overflow-y: auto;
-  gap: 25px;
+  gap: 15px;
 }
 .main-oscilloscope .right .graphInfo {
   width: 100%;
@@ -317,6 +329,231 @@ body {
   border: 1px solid #80aaff;
   pointer-events: none;
 }
+.main-oscilloscope .right .triggerConditionContainer {
+  width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 10px;
+  background-color: #191b22;
+  border: 2px solid #2e313b;
+  border-radius: 10px;
+}
+.main-oscilloscope .right .triggerConditionContainer.inactive {
+  display: none;
+  pointer-events: none;
+}
+.main-oscilloscope .right .triggerConditionContainer .title {
+  color: #f8f9fa;
+  font-family: "Poppins";
+  font-weight: 500;
+  font-size: 16px;
+  align-self: flex-start;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .label {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  color: #c4c4c4;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 5px;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options.inactive {
+  display: none;
+  pointer-events: none;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .element-value-controller {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  background-color: #11131a;
+  border: 2px solid #2e313b;
+  border-radius: 5px;
+  align-self: flex-end;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .element-value-controller .element-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 4px;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+  color: #f8f9fa;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .element-value-controller .element-value .value {
+  width: 50px;
+  text-align: center;
+  background-color: transparent;
+  color: #f8f9fa;
+  border: none;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .trigger-level-unit-picker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .trigger-level-unit-picker .unit-button {
+  background-color: transparent;
+  border: 2px solid #2e313b;
+  color: #c4c4c4;
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.main-oscilloscope .right .triggerConditionContainer .trigger-option .trigger-select .trigger-manual-options .trigger-level-unit-picker .unit-button.active {
+  color: #80aaff;
+  border: 1px solid #80aaff;
+  pointer-events: none;
+}
+.main-oscilloscope .right .recordLogicsContainer {
+  width: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 10px;
+  background-color: #191b22;
+  border: 2px solid #2e313b;
+  border-radius: 10px;
+}
+.main-oscilloscope .right .recordLogicsContainer.inactive {
+  display: none;
+  pointer-events: none;
+}
+.main-oscilloscope .right .recordLogicsContainer .title {
+  color: #f8f9fa;
+  font-family: "Poppins";
+  font-weight: 500;
+  font-size: 16px;
+  align-self: flex-start;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element.flexRow {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element.flexRow .main-element {
+  width: auto;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .label {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  color: #c4c4c4;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 5px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options.inactive {
+  display: none;
+  pointer-events: none;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options.startAlign {
+  align-items: flex-start;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .element-value-controller {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  background-color: #11131a;
+  border: 2px solid #2e313b;
+  border-radius: 5px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .element-value-controller .element-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  gap: 4px;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+  color: #f8f9fa;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .element-value-controller .element-value .value {
+  width: 50px;
+  text-align: center;
+  background-color: transparent;
+  color: #f8f9fa;
+  border: none;
+  font-family: "Poppins";
+  font-weight: 400;
+  font-size: 12px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .unit-picker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .unit-picker .unit-button {
+  background-color: transparent;
+  border: 2px solid #2e313b;
+  color: #c4c4c4;
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.main-oscilloscope .right .recordLogicsContainer .recording-element .main-element .manual-options .unit-picker .unit-button.active {
+  color: #80aaff;
+  border: 1px solid #80aaff;
+  pointer-events: none;
+}
 
 .main-voltmeter {
   margin-top: 50px;
@@ -495,18 +732,6 @@ body {
   font-size: 14px;
   color: #c4c4c4;
 }
-.main-generator .generator-parameter-container .bit-selector #bitSelect {
-  width: 100%;
-  background-color: #11131a;
-  border: 2px solid #2e313b;
-  border-radius: 5px;
-  color: #f8f9fa;
-  font-family: "Poppins";
-  font-weight: 400;
-  font-size: 12px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
 .main-generator .generator-parameter-container .vertical-divider {
   width: 2px;
   height: 100%;
@@ -567,17 +792,7 @@ body {
   border-radius: 50px;
   border: 2px solid #2e313b;
   position: relative;
-}
-.head .left .voltageModeContainer.inactive, .head .left .signalPreferencesContainer.inactive, .head .left .ossModeContainer.inactive {
-  border: 1px solid #2e313b;
-  color: rgba(248, 249, 250, 0.3647058824);
-  pointer-events: none;
-}
-.head .left .voltageModeContainer.inactive .highlightPillSignal, .head .left .signalPreferencesContainer.inactive .highlightPillSignal, .head .left .ossModeContainer.inactive .highlightPillSignal {
-  opacity: 0.5;
-}
-.head .left .voltageModeContainer.inactive .highlightPillOssMode, .head .left .signalPreferencesContainer.inactive .highlightPillOssMode, .head .left .ossModeContainer.inactive .highlightPillOssMode {
-  opacity: 0.5;
+  transition: 0.3s;
 }
 .head .left .voltageModeContainer .vMode, .head .left .signalPreferencesContainer .vMode, .head .left .ossModeContainer .vMode {
   padding: 1px 6px;
@@ -649,6 +864,14 @@ body {
 .head .left .voltageModeContainer .highlightPillOssMode.record, .head .left .signalPreferencesContainer .highlightPillOssMode.record, .head .left .ossModeContainer .highlightPillOssMode.record {
   width: 57px;
   left: 112px;
+}
+.head .left .signalPreferencesContainer.inactive, .head .left .ossModeContainer.inactive {
+  transition: 0.3s;
+  width: 0;
+  opacity: 0;
+  margin-inline: 0;
+  padding-inline: 0;
+  pointer-events: none;
 }
 .head .left .playPauseBtn {
   font-family: "Poppins", sans-serif;

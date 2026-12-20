@@ -1,4 +1,4 @@
-import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navigateToPage, changeSignalPref, manipulatePlayPauseButtonState, changeOscilloscopeMode } from "/DOMelementFuncs.js";
+import { changeConnState, changeVoltageMode, togglePlayPauseBtnActivation, handlePlayPauseBtnClick, updateSignalAnalytics, updateVoltmeterReading, navigateToPage, changeSignalPref, manipulatePlayPauseButtonState, changeOscilloscopeMode, getCurrentSignalAnalytics } from "/DOMelementFuncs.js";
 import { appendGraphData, startGraph } from "./graph.js";
 import { elements } from "./graphSettingsHandler.js";
 
@@ -11,7 +11,7 @@ let pendingSlices = [];
 let pendingTotalSamples = 0;
 let lastRenderTime = 0;
 
-let Vmax, Vmin, Vpp, freq, periodMS, dutyCycle; // Signal analytics variables
+let freq, periodMS, dutyCycle; // Signal analytics variables
 
 function enqueueSyncSlice(start, count) {
     if (!sharedFloatView || count <= 0) return;
@@ -86,8 +86,8 @@ window.chrome.webview.addEventListener('message', (e) => {
         } else if (cmdType == "mode"){
             changeVoltageMode(strParts[1]);
         } else if(cmdType == "signalAnalytics"){
-            [Vmax, Vmin, Vpp, freq, periodMS, dutyCycle] = strParts[1].split(",");
-            updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle);
+            [freq, periodMS, dutyCycle] = strParts[1].split(",");
+            updateSignalAnalytics(null, null, null, freq, periodMS, dutyCycle);
         } else if (cmdType == "voltmeterReading"){
             const val = Number(strParts[1]);
             const voltage = Number.isFinite(val) ? val.toFixed(2) : '0.00';
@@ -101,6 +101,8 @@ window.chrome.webview.addEventListener('message', (e) => {
 window.addEventListener('DOMContentLoaded', () => {
     window.chrome.webview.postMessage("ready:dom");
 });
+
+// ---------------------- BUTTON CLICK EVENTS ----------------------
 
 // Add event listeners for page navigation buttons
 document.querySelector("#modeOss").addEventListener('click', () => {
@@ -152,8 +154,9 @@ document.querySelector("#modeRecord").addEventListener('click', () => {
 
 // Auto center button
 document.querySelector(".auto-center-button").addEventListener('click', () => {
-    const centerVolatge = ((Number(Vmax) + Number(Vmin)) / 2).toFixed(3);
-    let voltageRange = ((Vpp * 1.4)/2).toFixed(3); // Add 40% margin to the range
+    const signalAnalytics = getCurrentSignalAnalytics();
+    const centerVolatge = ((Number(signalAnalytics.Vmax) + Number(signalAnalytics.Vmin)) / 2).toFixed(3);
+    const voltageRange = ((signalAnalytics.Vpp * 1.4)/2).toFixed(3); // Add 40% margin to the range
 
     document.querySelector("#voltRangeValue").valueAsNumber = voltageRange * elements[0].currentScale;
     document.querySelector("#voltOffsetValue").valueAsNumber = centerVolatge * elements[1].currentScale;

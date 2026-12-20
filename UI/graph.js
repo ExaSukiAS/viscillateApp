@@ -1,4 +1,4 @@
-import { handlePlayPauseBtnClick, toggleSignalAnalyticsChanging } from "/DOMelementFuncs.js";
+import { handlePlayPauseBtnClick, toggleSignalAnalyticsChanging, updateSignalAnalytics } from "/DOMelementFuncs.js";
 
 const graphContainer = document.querySelector(".graphContainer");
 const playPauseBtn = document.querySelector(".playPauseBtn");
@@ -329,6 +329,17 @@ export function appendGraphData(sharedView, startIndex, amount) {
         ys.copyWithin(0, amount, ONE_FRAME_POINTS);
         ys.set(newSamples, ONE_FRAME_POINTS - amount);
     }
+
+    let max = ys[0];
+    let min  = ys[0];
+
+    ys.forEach((y) => {
+        if(y < min) min = y;
+        if(y > max) max = y;
+    });
+
+    const vpp = max - min;
+    updateSignalAnalytics(max, min, vpp, null, null, null);
 
     isDirty = true;
 }

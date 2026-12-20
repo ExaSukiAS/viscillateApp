@@ -70,8 +70,13 @@ int main() {
                     if (modeChanged) UI.sendMessageToJS("mode:" + std::to_string(newMode));
                 } else {
                     // Initialize RP2040 by fetching gain and offset constants, 
-                    // requesting ADC stream, and setting initial time frame to 100ms and signal preference to oversampling mode (0)
-                    if(serial.updateGainsAndOffsets() && serial.requestADCstream() && serial.setTimeFrame(UI.graphTimeFrame) && serial.setSignalPref(UI.currentSignalPref)){
+                    // requesting modes according to UI
+                    if(serial.updateGainsAndOffsets() && 
+                       serial.setDeviceMode(UI.settings.device_mode) && 
+                       serial.setTimeFrame(UI.settings.screen_time_frame) && 
+                       serial.setSignalPref(UI.settings.signal_mode) && 
+                       serial.setOscilloscopeMode(UI.settings.oscilloscope_mode))
+                    {
                         isRpInitialized = true;
                     } else {
                         Sleep(10);
@@ -87,7 +92,7 @@ int main() {
     
     isAppRunning = false; // Window was closed, tell the thread to stop looping
 
-    serial.setMode(3);
+    serial.stopADCstream();
 
     // wait for the threads to exit the loop
     if (serialThread.joinable()) serialThread.join();

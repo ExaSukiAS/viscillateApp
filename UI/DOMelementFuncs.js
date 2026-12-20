@@ -176,18 +176,48 @@ function getAnalyticsElements() {
     return analyticsElements;
 }
 
+let Vmax_g, Vmin_g, Vpp_g, freq_g, periodMS_g, dutyCycle_g;
 export function updateSignalAnalytics(Vmax, Vmin, Vpp, freq, periodMS, dutyCycle) {
     if (!isGraphPlaying) return;
 
     const el = getAnalyticsElements();
-    const periodSeconds = Number(periodMS) / 1000;
 
-    if (el.vpp)    el.vpp.textContent    = formatSI(Vpp, UNIT_SCALES.voltage, { allowNegative: false });
-    if (el.vmax)   el.vmax.textContent   = formatSI(Vmax, UNIT_SCALES.voltage);
-    if (el.vmin)   el.vmin.textContent   = formatSI(Vmin, UNIT_SCALES.voltage);
-    if (el.freq)   el.freq.textContent   = formatSI(freq, UNIT_SCALES.frequency, { allowNegative: false });
-    if (el.duty)   el.duty.textContent   = formatDutyCycle(dutyCycle);
-    if (el.period) el.period.textContent = formatSI(periodSeconds, UNIT_SCALES.time, { allowNegative: false });
+    if(Vpp != null){
+         el.vpp.textContent = formatSI(Vpp, UNIT_SCALES.voltage, { allowNegative: false });
+         Vpp_g = Vpp;
+    }
+    if(Vmax != null){
+        el.vmax.textContent = formatSI(Vmax, UNIT_SCALES.voltage);
+        Vmax_g = Vmax;
+    }
+    if(Vmin != null){
+        el.vmin.textContent = formatSI(Vmin, UNIT_SCALES.voltage);
+        Vmin_g = Vmin;
+    }
+    if(freq != null){
+        el.freq.textContent = formatSI(freq, UNIT_SCALES.frequency, { allowNegative: false });
+        freq_g = freq;
+    }
+    if(dutyCycle != null){
+        el.duty.textContent = formatDutyCycle(dutyCycle);
+        dutyCycle_g = dutyCycle;
+    }
+    if(periodMS != null) {
+        const periodSeconds = Number(periodMS) / 1000;
+        el.period.textContent = formatSI(periodSeconds, UNIT_SCALES.time, { allowNegative: false });
+        periodMS_g = periodMS;
+    }
+}
+
+export function getCurrentSignalAnalytics() {
+    return {
+        Vmax: Vmax_g,
+        Vmin: Vmin_g,
+        Vpp: Vpp_g,
+        freq: freq_g,
+        periodMS: periodMS_g,
+        dutyCycle: dutyCycle_g,
+    };
 }
 
 export function updateVoltmeterReading(voltage){
@@ -284,6 +314,8 @@ export function changeOscilloscopeMode(mode){
     const modeRoll = document.querySelector("#modeRoll");
     const modeTrig = document.querySelector("#modeTrig");
     const modeRecord = document.querySelector("#modeRecord");
+    const triggerConditionDiv = document.querySelector(".triggerConditionContainer");
+    const recordLogicsContainer = document.querySelector(".recordLogicsContainer");
 
     if(mode === 'roll'){
         highlightPillOssMode.classList.remove("trigger");
@@ -292,6 +324,8 @@ export function changeOscilloscopeMode(mode){
         modeRoll.classList.add("active");
         modeTrig.classList.remove("active");
         modeRecord.classList.remove("active");
+        triggerConditionDiv.classList.add("inactive");
+        recordLogicsContainer.classList.add("inactive");
     } else if(mode === 'trigger'){
         highlightPillOssMode.classList.remove("roll");
         highlightPillOssMode.classList.remove("record");
@@ -299,6 +333,8 @@ export function changeOscilloscopeMode(mode){
         modeRoll.classList.remove("active");
         modeTrig.classList.add("active");
         modeRecord.classList.remove("active");
+        triggerConditionDiv.classList.remove("inactive");
+        recordLogicsContainer.classList.add("inactive");
     } else if(mode === 'record'){
         highlightPillOssMode.classList.remove("roll");
         highlightPillOssMode.classList.remove("trigger");
@@ -306,5 +342,7 @@ export function changeOscilloscopeMode(mode){
         modeRecord.classList.add("active");
         modeRoll.classList.remove("active");
         modeTrig.classList.remove("active");
+        triggerConditionDiv.classList.add("inactive");
+        recordLogicsContainer.classList.remove("inactive");
     }
 }
