@@ -404,7 +404,7 @@ public:
 
     // Sets the mode to oscilloscope or voltmeter
     // mode -> 0 for oscilloscope, 1 for voltmeter
-    bool setDeviceMode(int mode) {
+    bool setDeviceMode(int mode, bool drainBuffer = false) {
         if (!rpConnected || rpPortName.empty()) return false;
 
         if (hStream != INVALID_HANDLE_VALUE) {
@@ -415,7 +415,7 @@ public:
         hStream = openAndConfigureSerial(rpPortName);
         if (hStream == INVALID_HANDLE_VALUE) return false;
 
-        drainRxBuffer(hStream);
+        if(drainBuffer) drainRxBuffer(hStream);
         setSerialTimeouts(hStream, MAXDWORD, 10, 50, MAXDWORD);
 
         uint8_t byteToSend;
@@ -473,9 +473,9 @@ public:
         TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
         if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
 
-        timeFrame = timeFrame * 1000.0f; // Convert ms to microseconds
+        double timeFrameUs = timeFrame * 1000.0f; // Convert ms to microseconds
 
-        bool ok = sendCommand(temp_hStream.target, timeFrameSetByte, timeFrame);
+        bool ok = sendCommand(temp_hStream.target, timeFrameSetByte, timeFrameUs);
         if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
         if(ok) UI.settings.screen_time_frame = timeFrame;
         return ok;
@@ -659,7 +659,7 @@ public:
                     }
                 }
 
-                printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
+                //printf("Received %zu voltage points.\n", USB_FRAME_WORDS-3);
 
                 if (UI.settings.oscilloscope_mode == 1) { // Trigger mode
                     if (is_trigger_frame_start) {

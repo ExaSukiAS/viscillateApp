@@ -72,7 +72,7 @@ int main() {
                     // Initialize RP2040 by fetching gain and offset constants, 
                     // requesting modes according to UI
                     if(serial.updateGainsAndOffsets() && 
-                       serial.setDeviceMode(UI.settings.device_mode) && 
+                       serial.setDeviceMode(UI.settings.device_mode, true) && 
                        serial.setTimeFrame(UI.settings.screen_time_frame) && 
                        serial.setSignalPref(UI.settings.signal_mode) && 
                        serial.setOscilloscopeMode(UI.settings.oscilloscope_mode))
