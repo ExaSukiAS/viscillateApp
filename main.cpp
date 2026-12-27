@@ -13,21 +13,21 @@ std::atomic<bool> isAppRunning = true; // flag to indicate if teh app is still r
 std::atomic<bool> rpConnected = false; //  flag to indicate rp2040 connection state
 std::atomic<bool> isRpInitialized = false; // flag to if rp2040 requires initialization commands to fetch gain and offset constants and start ADC streaming
 
+#define DEBUG_MODE true
+
 int main() {
     
-    // attach terminal (ONLY FOR DEBUGGING PURPOSES, REMOVE FOR RELEASE)
-    
-    if (AllocConsole()) {
-        FILE* fp = nullptr;
-        freopen_s(&fp, "CONOUT$", "w", stdout);
-        freopen_s(&fp, "CONOUT$", "w", stderr);
-        freopen_s(&fp, "CONIN$",  "r", stdin);
-        std::ios::sync_with_stdio(true);
-        std::cout.clear();
-        std::cerr.clear();
-    }
-    
-    
+    #if DEBUG_MODE
+        if (AllocConsole()) {
+            FILE* fp = nullptr;
+            freopen_s(&fp, "CONOUT$", "w", stdout);
+            freopen_s(&fp, "CONOUT$", "w", stderr);
+            freopen_s(&fp, "CONIN$",  "r", stdin);
+            std::ios::sync_with_stdio(true);
+            std::cout.clear();
+            std::cerr.clear();
+        }
+    #endif
     
     std::thread serialThread([]() { 
         while (isAppRunning) {

@@ -308,6 +308,7 @@ playPauseBtn.addEventListener("click", () => {
         u.root.querySelector(".u-over").style.cursor = "crosshair";
         requestAnimationFrame(() => u.redraw(false, false));
         window.chrome.webview.postMessage("mode:pause");
+        console.log(`Min/Max: ${ys[ONE_FRAME_POINTS - 2]}/${ys[ONE_FRAME_POINTS - 1]} V`);
     } else {
         u.root.querySelector(".u-over").style.cursor = "default";
         window.chrome.webview.postMessage("mode:play");
@@ -318,7 +319,7 @@ let isDirty = false; // Flag to indicate if the graph needs to be redrawn
 
 // Appends the new data to the graph's buffer and marks the graph as dirty for rendering.
 export function appendGraphData(sharedView, startIndex, amount) {
-    if (!isPlaying) return; // Only append data if the graph is in the playing state
+    //if (!isPlaying) return; // Only append data if the graph is in the playing state
     if (amount <= 0) return;
 
     const newSamples = sharedView.subarray(startIndex, startIndex + amount);

@@ -37,6 +37,13 @@ void UIhandler::handleJSIPCmsg(std::wstring msg) {
             if (serial) serial->setDeviceMode(1);
         } else if (mode == L"pause") {
             if (serial) serial->stopADCstream();
+            if (settings.device_mode == 0){
+                // Only request for static samples when:
+                //   (0 < t <= 375ms at oversampling mode) OR (0 < t <= 750ms at peak-detection mode)
+                if ((settings.signal_mode == 0 && settings.screen_time_frame <= 375) || (settings.signal_mode == 1 && settings.screen_time_frame <= 750)){
+                    serial->requestForStaticSamples();
+                }
+            }
         } else if (mode == L"play") {
             if (serial) serial->setDeviceMode(settings.device_mode);
         }
