@@ -30,7 +30,7 @@ export const elements = [
     },
     {
         name: "timeFrame",
-        currentValue: 100,
+        currentValue: 45,
         currentScale: 1,
         decreaseBtn: document.querySelector("#timeDecrease"),
         increaseBtn: document.querySelector("#timeIncrease"),

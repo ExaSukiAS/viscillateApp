@@ -33,15 +33,22 @@ private:
     wil::com_ptr<ICoreWebView2Environment12> env12;
     wil::com_ptr<ICoreWebView2_17> webview17;
 
-    BYTE* JSsharedBuffer = nullptr; // shared memory buffer between C++ and JS
-    wil::com_ptr<ICoreWebView2SharedBuffer> sharedBuffer;
+    struct SHARED_BUFFER{
+        BYTE* buffer = nullptr; // shared memory buffer between C++ and JS
+        wil::com_ptr<ICoreWebView2SharedBuffer> manager;
+        size_t current_offset = 0;
+        size_t max_samples; // max samples the shared memory buffer can hold
+    };
 
-    size_t currentFloatOffset = 0; 
-    const size_t maxSamplesPerSharedBuffer = 280000; // max samples the shared memory buffer can hold
+    SHARED_BUFFER live_shared_buffer;
+    SHARED_BUFFER static_shared_buffer;
+
+    size_t current_sampling_rate; // Current ADC sampling rate
 
     // windows message queues for sending IPC messages to JS from outside main thread
-    #define WM_SCOPE_SYNC (WM_USER + 1)
-    #define WM_SEND_JS_MSG (WM_USER + 2)
+    #define WM_SCOPE_SYNC_LIVE (WM_USER + 1)
+    #define WM_SCOPE_SYNC_STATIC (WM_USER + 2)
+    #define WM_SEND_JS_MSG (WM_USER + 3)
 
     static LRESULT CALLBACK StaticWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
         UIhandler* pThis = nullptr;
@@ -70,13 +77,25 @@ private:
             case WM_DESTROY:
                 PostQuitMessage(0);
                 break;
-            case WM_SCOPE_SYNC:
+            case WM_SCOPE_SYNC_LIVE:
                 if (webview) {
                     // Extract offset and count passed via wParam / lParam
                     size_t offset = static_cast<size_t>(wParam);
                     size_t count = static_cast<size_t>(lParam);
                     
-                    std::wstring msg = L"sync:" + std::to_wstring(offset) + L":" + std::to_wstring(count); // send ad colon-saperated string
+                    std::wstring msg = L"syncLive:" + std::to_wstring(offset) + L":" + std::to_wstring(count); // send colon-saperated string
+                    webview->PostWebMessageAsString(msg.c_str());
+                }
+                break;
+            case WM_SCOPE_SYNC_STATIC:
+                if (webview) {
+                    // Extract offset and count passed via wParam / lParam
+                    size_t latestIdx = static_cast<size_t>(wParam);
+                    size_t count = static_cast<size_t>(lParam);
+                    
+                    std::wstring msg = L"syncStatic:" + std::to_wstring(latestIdx) + 
+                                       L":" + std::to_wstring(count) + 
+                                       L":" + std::to_wstring(current_sampling_rate); // send colon-saperated string
                     webview->PostWebMessageAsString(msg.c_str());
                 }
                 break;
@@ -98,17 +117,32 @@ private:
         return 0;
     }
 
-    void setupSharedBuffer() {
-        if (!env12 || !webview17 || JSsharedBuffer) return; // Prevent double initialization
+    void setupLiveSharedBuffer() {
+        if (!env12 || !webview17 || live_shared_buffer.buffer) return;
 
-        UINT64 bufferSize = maxSamplesPerSharedBuffer * sizeof(float);
-        if (SUCCEEDED(env12->CreateSharedBuffer(bufferSize, &sharedBuffer))) {
-            sharedBuffer->get_Buffer(&JSsharedBuffer);
+        UINT64 bufferSize = live_shared_buffer.max_samples * sizeof(float);
+        if (SUCCEEDED(env12->CreateSharedBuffer(bufferSize, &live_shared_buffer.manager))) {
+            live_shared_buffer.manager->get_Buffer(&live_shared_buffer.buffer);
             
             webview17->PostSharedBufferToScript(
-                sharedBuffer.get(),
+                live_shared_buffer.manager.get(),
                 COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
-                L"{}"
+                L"{\"bufferType\":\"live\"}"
+            );
+        }
+    }
+
+    void setupStaticSharedBuffer() {
+        if (!env12 || !webview17 || static_shared_buffer.buffer) return;
+
+        UINT64 bufferSize = static_shared_buffer.max_samples * sizeof(float);
+        if (SUCCEEDED(env12->CreateSharedBuffer(bufferSize, &static_shared_buffer.manager))) {
+            static_shared_buffer.manager->get_Buffer(&static_shared_buffer.buffer);
+            
+            webview17->PostSharedBufferToScript(
+                static_shared_buffer.manager.get(),
+                COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
+                L"{\"bufferType\":\"static\"}"
             );
         }
     }
@@ -195,14 +229,17 @@ public:
         volatile uint8_t device_mode = 0; // 0 -> oscilloscope, 1 -> voltmeter
         volatile bool signal_mode = 0; // 1 -> peak detection mode, 0 -> Hi-Res mode
         volatile uint8_t oscilloscope_mode = 0; // 0 -> roll mode, 1 -> trigger mode, 2 -> record mode
-        volatile float screen_time_frame = 100; // display time frame in ms
+        volatile float screen_time_frame = 45; // display time frame in ms
         volatile bool is_trigger_edge_rising = 1; // 1 -> rising edge, 0 -> falling edge
         volatile bool is_trigger_type_auto = 1; // 1 -> auto, 0 -> manual
         volatile float trigger_threshold = 0; // trigger threshold voltage
     };
     device_settings settings; 
 
-    UIhandler() {}
+    UIhandler() {
+        live_shared_buffer.max_samples = 280000;
+        static_shared_buffer.max_samples = 3840000; // Can store upto 16 seconds of continuous data
+    }
 
     void setSerial(RPSerial* s) {
         serial = s;
@@ -255,24 +292,31 @@ public:
         }
     }
 
-    // shares new data with JS using the shared buffer
+    // shares new data with JS using the live shared buffer
     // changes in buffer are done immedietly, but JS is notified about the change in a fixed interval to avoid overwhelming IPC calls
-    void shareNewFrame(const float* samples, size_t count) {
-        if (!JSsharedBuffer || !webview) return;
+    void share_live_frame(const float* samples, size_t count) {
+        if (!live_shared_buffer.buffer || !webview) return;
 
-        size_t writeOffset = currentFloatOffset;
+        size_t writeOffset = live_shared_buffer.current_offset;
 
-        if (currentFloatOffset + count > maxSamplesPerSharedBuffer) {
-            currentFloatOffset = 0; 
+        if (live_shared_buffer.current_offset + count > live_shared_buffer.max_samples) {
+            live_shared_buffer.current_offset = 0; 
             writeOffset = 0;
         }
 
-        size_t byteOffset = currentFloatOffset * sizeof(float);
-        memcpy(JSsharedBuffer + byteOffset, samples, count * sizeof(float));
-        currentFloatOffset += count;
+        size_t byteOffset = live_shared_buffer.current_offset * sizeof(float);
+        memcpy(live_shared_buffer.buffer + byteOffset, samples, count * sizeof(float));
+        live_shared_buffer.current_offset += count;
 
-        // Send starting offset in wParam and count in lParam
-        PostMessageW(hWnd, WM_SCOPE_SYNC, static_cast<WPARAM>(writeOffset), static_cast<LPARAM>(count)); 
+        PostMessageW(hWnd, WM_SCOPE_SYNC_LIVE, static_cast<WPARAM>(writeOffset), static_cast<LPARAM>(count)); 
+    }
+
+    void share_static_frame(const float* samples, uint32_t latest_sample_idx, size_t count){
+        if (!static_shared_buffer.buffer || !webview) return;
+
+        memcpy(static_shared_buffer.buffer, samples, count * sizeof(float));
+
+        PostMessageW(hWnd, WM_SCOPE_SYNC_STATIC, static_cast<WPARAM>(latest_sample_idx), static_cast<LPARAM>(count)); 
     }
 
     // Sends a wide string to JavaScript
@@ -294,5 +338,9 @@ public:
         MultiByteToWideChar(CP_UTF8, 0, &message[0], (int)message.size(), &wstr[0], size_needed);
         
         sendMessageToJS(wstr); // Pass to the wide-string version
+    }
+
+    void updateSamplingRate(uint32_t sampling_rate){
+        current_sampling_rate = static_cast<size_t>(sampling_rate);
     }
 };

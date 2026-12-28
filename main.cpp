@@ -75,7 +75,10 @@ int main() {
                        serial.setDeviceMode(UI.settings.device_mode, true) && 
                        serial.setTimeFrame(UI.settings.screen_time_frame) && 
                        serial.setSignalPref(UI.settings.signal_mode) && 
-                       serial.setOscilloscopeMode(UI.settings.oscilloscope_mode))
+                       serial.setOscilloscopeMode(UI.settings.oscilloscope_mode) &&
+                       serial.setTriggerEdge(UI.settings.is_trigger_edge_rising) &&
+                       serial.setTriggerType(UI.settings.is_trigger_type_auto) &&
+                       serial.setTriggerThreshold(UI.settings.trigger_threshold))
                     {
                         isRpInitialized = true;
                     } else {

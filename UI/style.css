@@ -699,7 +699,7 @@ body {
 .main-generator .generator-parameter-container .generator-parameter .unit-picker {
   width: 100%;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   gap: 5px;
 }
@@ -718,19 +718,38 @@ body {
   border: 1px solid #80aaff;
   pointer-events: none;
 }
-.main-generator .generator-parameter-container .bit-selector {
-  width: 100%;
+.main-generator .generator-parameter-container .bit-depth {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  width: 600px;
   gap: 10px;
 }
-.main-generator .generator-parameter-container .bit-selector .label {
+.main-generator .generator-parameter-container .bit-depth .labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+}
+.main-generator .generator-parameter-container .bit-depth .labels .label {
+  color: #c4c4c4;
   font-family: "Poppins";
   font-weight: 600;
-  font-size: 14px;
-  color: #c4c4c4;
+  font-size: 12px;
+}
+.main-generator .generator-parameter-container .bit-depth .values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+.main-generator .generator-parameter-container .bit-depth .values .value {
+  color: #80aaff;
+  font-family: "Poppins";
+  font-weight: 600;
+  font-size: 12px;
 }
 .main-generator .generator-parameter-container .vertical-divider {
   width: 2px;

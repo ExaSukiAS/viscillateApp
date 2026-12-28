@@ -17,6 +17,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_executable(viscillateApp WIN32
     main.cpp
     UIhandler.cpp
+    serialCommands.cpp
     resources/app.rc
 )
 

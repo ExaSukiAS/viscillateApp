@@ -131,7 +131,7 @@
                 <div class="element-value-controller">
                   <button class="decrease-button" id="timeDecrease">-</button>
                   <div class="element-value">
-                    <input class="value" type="number" step="0.5" id="timeFrameValue" value="100" max="15000" min="0.01" />
+                    <input class="value" type="number" step="0.5" id="timeFrameValue" value="45" max="15000" min="0.01" />
                     <div class="unit" id="timeUnitShow">ms</div>
                   </div>
                   <button class="increase-button" id="timeIncrease">+</button>
@@ -292,18 +292,15 @@
           </div>
         </div>
         <div class="vertical-divider"></div>
-        <div class="bit-selector">
-          <div class="label">Bit Depth</div>
-          <select id="bitSelect" class="select-input>
-            <option value="2">2-bit</option>
-            <option value="4">4-bit</option>
-            <option value="6">6-bit</option>
-            <option value="8">8-bit</option>
-            <option value="10">10-bit</option>
-            <option value="12">12-bit</option>
-            <option value="14">14-bit</option>
-            <option value="16">16-bit</option>
-          </select>
+        <div class="bit-depth">
+          <div class="labels">
+            <div class="label">Duty Cycle Bit Depth: </div>
+            <div class="label">Duty Cycle Steps: </div>
+          </div>
+          <div class="values">
+            <div id="bitDepth" class="value">4 bit</div>
+            <div id="dutySteps" class="value">0.25%</div>
+          </div>
         </div>
       </div>
     </div>

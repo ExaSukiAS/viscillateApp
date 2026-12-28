@@ -6,7 +6,8 @@ void UIhandler::handleJSIPCmsg(std::wstring msg) {
     if (msgParts.empty()) return;
 
     if (msgParts[0] == L"ready") {
-        setupSharedBuffer();
+        setupLiveSharedBuffer();
+        setupStaticSharedBuffer();
         isJSinitialized = true;
     } else if (msgParts[0] == L"graphSettings" && msgParts.size() >= 2) {
         settings.screen_time_frame = std::stof(msgParts[1]);

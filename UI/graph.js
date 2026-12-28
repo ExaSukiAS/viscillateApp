@@ -1,4 +1,5 @@
 import { handlePlayPauseBtnClick, toggleSignalAnalyticsChanging, updateSignalAnalytics } from "/DOMelementFuncs.js";
+import { updateGraphBasedOnStaticData, staticBufferCenterIdx } from "./main.js";
 
 const graphContainer = document.querySelector(".graphContainer");
 const playPauseBtn = document.querySelector(".playPauseBtn");
@@ -22,7 +23,7 @@ colorKeys.forEach((key) => {
 // We show 1000 time points (axis x)
 // Each time point has 2 corresponding voltage values (axis y), hence 2000 total points in the buffer
 // Each x axis has 2 points because we store both min and max voltage values for each time point to create a filled area effect in the graph (to not loose data after decimation)
-const ONE_FRAME_POINTS = 2000; 
+export const ONE_FRAME_POINTS = 2000; 
 
 const xs = new Float32Array(ONE_FRAME_POINTS);
 const ys = new Float32Array(ONE_FRAME_POINTS);
@@ -35,7 +36,7 @@ for (let i = 0; i < ONE_FRAME_POINTS; i += 2) {
 
 const data = [xs, ys];
 
-let displayTimeMs = 100; // Default to 100ms
+let displayTimeMs = 45; // Default to 45ms
 let graphVoltageRange = { min: -70, max: 70 }; // Default voltage range
 
 // Graph interaction plugin (Hover Tooltip & Measuring Tool)
@@ -214,6 +215,7 @@ function interactionPlugin() {
         }
     };
 }
+
 // -------------------------------------------------------------
 
 const opts = {
@@ -296,6 +298,8 @@ export function changeGraphVoltageRange(min, max) {
 export function changeDisplayTimeFrame(ms) {
     displayTimeMs = ms;
     u.redraw(false, true);
+
+    updateGraphBasedOnStaticData(staticBufferCenterIdx, ms);
     
     isDirty = true;
 }
@@ -308,7 +312,7 @@ playPauseBtn.addEventListener("click", () => {
         u.root.querySelector(".u-over").style.cursor = "crosshair";
         requestAnimationFrame(() => u.redraw(false, false));
         window.chrome.webview.postMessage("mode:pause");
-        console.log(`Min/Max: ${ys[ONE_FRAME_POINTS - 2]}/${ys[ONE_FRAME_POINTS - 1]} V`);
+        console.log(`Latest Min/Max: ${ys[ONE_FRAME_POINTS - 2].toFixed(2)}/${ys[ONE_FRAME_POINTS - 1].toFixed(2)} V`);
     } else {
         u.root.querySelector(".u-over").style.cursor = "default";
         window.chrome.webview.postMessage("mode:play");
@@ -331,14 +335,13 @@ export function appendGraphData(sharedView, startIndex, amount) {
         ys.set(newSamples, ONE_FRAME_POINTS - amount);
     }
 
+    // calculate and update min/max of teh displayed points
     let max = ys[0];
     let min  = ys[0];
-
     ys.forEach((y) => {
         if(y < min) min = y;
         if(y > max) max = y;
     });
-
     const vpp = max - min;
     updateSignalAnalytics(max, min, vpp, null, null, null);
 

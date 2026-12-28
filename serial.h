@@ -10,8 +10,6 @@
 #include <cstdint>
 #include <cstring>
 #include "UIhandler.h"
-#include <algorithm>
-#include <iomanip>
 #include <chrono>
 #include <mutex>
 
@@ -82,6 +80,8 @@ private:
     // Stores the static samples retrived from rp2040
     // Can store a maximum of 90K samples, corresponding to 45ms of data at 2MSPS
     float static_samples_data[STATIC_DATA_MAX_LEN];
+
+    uint32_t current_sampling_rate;
 
     std::mutex streamMutex;
     struct TEMP_hStream {
@@ -422,150 +422,40 @@ public:
         return false;
     }
 
-
     // Sets the mode to oscilloscope or voltmeter
     // mode -> 0 for oscilloscope, 1 for voltmeter
-    bool setDeviceMode(int mode, bool drainBuffer = false) {
-        if (!rpConnected || rpPortName.empty()) return false;
+    bool setDeviceMode(int mode, bool drainBuffer = false);
 
-        std::lock_guard<std::mutex> lock(streamMutex);
-
-        if (hStream != INVALID_HANDLE_VALUE) {
-            CloseHandle(hStream);
-            hStream = INVALID_HANDLE_VALUE;
-        }
-
-        hStream = openAndConfigureSerial(rpPortName);
-        if (hStream == INVALID_HANDLE_VALUE) return false;
-
-        if (drainBuffer) drainRxBuffer(hStream);
-        setSerialTimeouts(hStream, MAXDWORD, 10, 50, MAXDWORD);
-
-        uint8_t byteToSend;
-        switch (mode) {
-            case 0: byteToSend = oscilloscopeStreamByte; break;
-            case 1: byteToSend = voltmeterStreamByte; break;
-            default: byteToSend = 0x01;
-        }
-
-        bool ok = sendCommand(hStream, byteToSend, 0);
-
-        if (ok) {
-            UI.settings.device_mode = mode;
-        } else {
-            std::cout << "Error requesting RP2040 for ADC stream\n";
-            CloseHandle(hStream);
-            hStream = INVALID_HANDLE_VALUE;
-            return false;
-        }
-
-        streamRXBuffer.clear();
-        return true;
-    }
-
-    bool stopADCstream() {
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, streamStopByte, 0);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        return ok;
-    }
+    bool stopADCstream();
 
     // informs the RP2040 about the desired time frame for the oscilloscope. 
     // The RP2040 will then adjust its min/max decimation factor accordingly.
-    bool setTimeFrame(double timeFrame) {
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        double timeFrameUs = timeFrame * 1000.0f; // Convert ms to microseconds
-
-        bool ok = sendCommand(temp_hStream.target, timeFrameSetByte, timeFrameUs);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.screen_time_frame = timeFrame;
-        return ok;
-    }
+    bool setTimeFrame(double timeFrame);
 
     // Sets the signal preference for the oscilloscope. The RP2040 will then adjust its data processing accordingly.
     // pref -> true for peak detection, false for high-resolution mode
-    bool setSignalPref(bool pref){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, pref ? peakDetectionByte : oversamplingByte); // rp2040 expects 0x0B for peak detection, 0x0C for high-resolution mode
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.signal_mode = pref;
-        return ok;
-    }
+    bool setSignalPref(bool pref);
 
     // Sets oscilloscope mode to roll, trigger or record
     // 0 -> roll, 1 -> trigger, 2 -> record
-    bool setOscilloscopeMode(int mode){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        uint8_t byteToSend;
-
-        switch(mode){
-            case 0: byteToSend = ossRollByte; break;
-            case 1: byteToSend = ossTriggerByte; break;
-            case 2: byteToSend = ossRecordByte; break;
-            default: byteToSend = ossRollByte;
-        }
-
-        bool ok = sendCommand(temp_hStream.target, byteToSend);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.oscilloscope_mode = mode;
-        return ok;
-    }
+    bool setOscilloscopeMode(int mode);
 
     // Sets trigger edge in trigger mode to RISING or FALLING
     // true -> RISING, false -> FALLING
-    bool setTriggerEdge(bool edge){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, edge ? triggerRisingSetByte : triggerFallingSetByte);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.is_trigger_edge_rising = edge;
-        return ok;
-    }
+    bool setTriggerEdge(bool edge);
 
     // Sets trigger type to auto or manual
     // true -> auto, false -> manual
-    bool setTriggerType(bool type){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, type ? triggerAutoByte : triggerManualByte);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.is_trigger_type_auto = type;
-        return ok;
-    }
+    bool setTriggerType(bool type);
 
     // Sets trigger threshold voltage for trigger mode
-    bool setTriggerThreshold(double volt){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, triggerThreshSetByte, volt);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        if(ok) UI.settings.trigger_threshold = volt;
-        return ok;
-    }
+    bool setTriggerThreshold(double volt);
 
     // Requests RP2040 to send the high-resolution static data
-    bool requestForStaticSamples(){
-        TEMP_hStream temp_hStream = open_temp_hStream(50, 100, 50);
-        if (temp_hStream.target == INVALID_HANDLE_VALUE) return false;
-
-        bool ok = sendCommand(temp_hStream.target, staticSampleReqByte);
-        if (temp_hStream.openedTemp) CloseHandle(temp_hStream.target);
-        return ok;
-    }
+    bool requestForStaticSamples();
 
     // Reads available data from RP2040. Intended to be called rapidly in a while loop
-    void readADCChunkToSharedBuffer(bool& modeChanged, uint8_t& newMode) {
+    void readADCChunkToSharedBuffer(bool& modeChanged, uint8_t& newMode){
         modeChanged = false;
 
         struct ParsedFrame {
@@ -657,8 +547,8 @@ public:
             memcpy(&latest_sample_idx_in_static_data, &header_data[10], sizeof(uint32_t));
 
             bool samples_in_pair = header_data[13];
-            uint32_t sampling_rate;
-            memcpy(&sampling_rate, &header_data[14], sizeof(uint32_t));
+            memcpy(&current_sampling_rate, &header_data[14], sizeof(uint32_t));
+            UI.updateSamplingRate(current_sampling_rate);
 
             if (prev_voltage_mode != current_voltage_mode || is_first_voltage_mode) {
                 newMode = current_voltage_mode;
@@ -691,16 +581,14 @@ public:
                         // We only the take teh first required amount of samples to fill the time-frame of the graph requested by the user
                         // NO NEED TO TAKE ACTION FOR PAIR-SAMPLE DATA AS SAMPLES HERE WILL ALWAYS BE IN SINGLE-SAMPLE FORMAT
 
-                        double timeFraction = static_cast<double>(UI.settings.screen_time_frame) / 2.0;
-                        double spanPairs = USB_DATA_WORDS * timeFraction; // Number of unique input samples in the requested time frame
+                        double timeFraction = static_cast<double>(UI.settings.screen_time_frame) * 2.0;
+                        double numEffectiveSamples = USB_DATA_WORDS * timeFraction; // Number of effective input samples in the requested time frame
 
                         for (size_t k = 0; k < USB_DATA_WORDS; k++) {
-                            // Map output index k [0 .. USB_DATA_WORDS-1] onto input pair index [0 .. spanPairs)
-                            double pos = (static_cast<double>(k) / USB_DATA_WORDS) * spanPairs;
+                            // Map output index k [0 .. USB_DATA_WORDS-1] onto input pair index [0 .. numEffectiveSamples]
+                            double pos = (static_cast<double>(k) / USB_DATA_WORDS) * numEffectiveSamples;
                             size_t idx0 = static_cast<size_t>(pos);
-                            if (idx0 >= USB_DATA_WORDS - 1) {
-                                idx0 = USB_DATA_WORDS - 1;
-                            }
+                            if (idx0 >= USB_DATA_WORDS - 1) idx0 = USB_DATA_WORDS - 1;
                             size_t idx1 = (idx0 + 1 < USB_DATA_WORDS) ? (idx0 + 1) : (USB_DATA_WORDS - 1);
                             double frac = pos - idx0;
 
@@ -708,11 +596,11 @@ public:
                             double adc1 = static_cast<double>(payload_elements[idx1]);
 
                             double adcInterp = adc0 + frac * (adc1 - adc0);
-                            float y = static_cast<float>(adcInterp * gain + offset);
+                            float voltInterp = static_cast<float>(adcInterp * gain + offset);
 
                             // Push twice to preserve the UI's expected pair format
-                            voltArray.push_back(y);
-                            voltArray.push_back(y);
+                            voltArray.push_back(voltInterp);
+                            voltArray.push_back(voltInterp);
                         }
                     }
 
@@ -736,7 +624,7 @@ public:
                             }
 
                             if (voltArray_trigger_elements_written >= 2000) {
-                                UI.shareNewFrame(voltArray_trigger, 2000);
+                                UI.share_live_frame(voltArray_trigger, 2000);
                                 voltArray_trigger_elements_written = 0;
                             }
                         }
@@ -744,7 +632,7 @@ public:
                         // -------------- ROLL MODE LOGIC --------------
 
                         voltArray_trigger_elements_written = 0;
-                        UI.shareNewFrame(voltArray.data(), voltArray.size());   
+                        UI.share_live_frame(voltArray.data(), voltArray.size());   
 
                         #if DEBUG_MODE
                             printf("Latest Live Min/Max: %.2f, %.2f \n", voltArray[voltArray.size() - 2], voltArray[voltArray.size() - 1]);   // Print the latest min/max      
@@ -753,53 +641,13 @@ public:
                 } else {
                     // ----------- STATIC DATA LOGIC -----------
 
+                    // Calculate volage based on adc values
                     for (size_t i = 0; i < USB_DATA_WORDS && i < STATIC_DATA_MAX_LEN; i++) {
                         static_samples_data[i] = static_cast<float>(payload_elements[i] * gain + offset);
                     }
 
-                    uint16_t batch_size = header_data[12];
-                    if (batch_size == 0) batch_size = 1;
-
-                    if (latest_sample_idx_in_static_data < STATIC_DATA_MAX_LEN &&
-                        latest_sample_idx_in_static_data < USB_DATA_WORDS) {
-
-                        uint32_t start_idx = (latest_sample_idx_in_static_data + 1 >= batch_size)
-                            ? (latest_sample_idx_in_static_data + 1 - batch_size)
-                            : 0;
-
-                        if(UI.settings.signal_mode == 1){
-                            float min_val = static_samples_data[start_idx];
-                            float max_val = min_val;
-                            for (uint32_t i = start_idx; i <= latest_sample_idx_in_static_data; i++) {
-                                if (static_samples_data[i] > max_val) max_val = static_samples_data[i];
-                                if (static_samples_data[i] < min_val) min_val = static_samples_data[i];
-                            }
-
-                            #if DEBUG_MODE
-                                printf("Min/Max in static data (idx %u..%u, count=%u): %.2f, %.2f V\n",
-                                    start_idx,
-                                    latest_sample_idx_in_static_data,
-                                    latest_sample_idx_in_static_data - start_idx + 1,
-                                    min_val,
-                                    max_val);
-                            #endif
-                        } else {
-                            double total = 0;
-                            for (uint32_t i = start_idx; i <= latest_sample_idx_in_static_data; i++) {
-                                total += static_samples_data[i];
-                            }
-
-                            float avg = total / (latest_sample_idx_in_static_data - start_idx + 1);
-
-                            #if DEBUG_MODE
-                                printf("Min/Max in static data (idx %u..%u, count=%u): %.3f, %.3f V\n",
-                                    start_idx,
-                                    latest_sample_idx_in_static_data,
-                                    latest_sample_idx_in_static_data - start_idx + 1,
-                                    avg,
-                                    avg);
-                            #endif
-                        }
+                    if (latest_sample_idx_in_static_data < STATIC_DATA_MAX_LEN && latest_sample_idx_in_static_data < USB_DATA_WORDS) {
+                        UI.share_static_frame(static_samples_data, latest_sample_idx_in_static_data, USB_DATA_WORDS);
                     }
                 }
             } else {
