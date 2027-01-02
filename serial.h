@@ -12,6 +12,7 @@
 #include "UIhandler.h"
 #include <chrono>
 #include <mutex>
+#include "debugging.h"
 
 #pragma comment(lib, "setupapi.lib")
 
@@ -29,16 +30,66 @@ constexpr uint16_t SCREEN_POINTS_CAP = 2000;
     Idx 12:             Batch size (number of samples required to construct the last live data point in decimation) of the starting sample in static data array (1)
     Idx 13:             pair data indicator (1 -> pair data, 0 -> single data) (1)
     Idx 14&15:          sampling rate in SPS (2)
-    Idx 16 to onwards:  decimated adc reading (<= USB_SAMPLES)
+    Idx 16:             Data accumulation indicator (1 -> indicates PC to accumulate samples)
+    Idx 17 to onwards:  decimated adc reading (<= USB_SAMPLES)
 */
-#define USB_HEADER_WORDS 16
+#define USB_HEADER_WORDS 17
 
-#define STATIC_DATA_MAX_LEN 90000
+#define STATIC_DATA_MAX_LEN 3840000
+
+// number of samples rp2040 sends in pseudo-static
+#define USB_MAX_SAMPLES_PER_15_MS 3600
 
 class RPSerial {
 private:
     int baudRate;
     UIhandler& UI;
+
+    // Class to process data from rp2040
+    // Method definition available in: rpDataProcessor.cpp
+    class RP_DATA_PROCESSOR {
+        private:
+            float voltArray_trigger[SCREEN_POINTS_CAP]; // stores the actual input voltages in TRIGGER mode for a complete single frame
+            uint16_t voltArray_trigger_elements_written = 0; // number of elements written to voltArray_trigger
+
+            // Stores the static samples retrived from rp2040
+            // Can store upto 16 seconds of continuous data
+            float static_samples_data[STATIC_DATA_MAX_LEN];
+
+            double gain = 0.0;
+            double offset = 0.0;
+            size_t USB_DATA_WORDS = 0;
+            const std::vector<uint16_t>* payload_elements = nullptr;
+
+            RPSerial& parent;
+
+            // History ring for time frames > 375 ms
+            uint32_t ring_size = 0; // samples in one screen, 0 -> start over
+            uint32_t bin_phase = 0; // progress towards the next live point
+            uint32_t bin_count = 0; // samples in the current live point
+            float bin_sum = 0.0f, bin_min = 0.0f, bin_max = 0.0f;
+
+        public:
+            void reset_accumulation() { ring_size = 0; }
+            explicit RP_DATA_PROCESSOR(RPSerial& p);
+            void set_data_parents(double gain, double offset, const size_t USB_DATA_WORDS, const std::vector<uint16_t>& payload_elements);
+            // simply puts data from payload_elements to voltArray
+            void simple_voltArray_write(std::vector<float>& voltArray, bool samples_in_pair);
+            // When time frame < 0.5ms, the rp2040 send the data of whole 0.5ms regardless of the time frame
+            // Here, the number of samples in the requested time frame is smaller than the number of samples we can show in a single frame of graph of UI (1000 points)
+            // this function generates intermediate samples in between samples to generate strictly 1000 samples for the UI
+            void sample_upscaling_voltArray_write(std::vector<float>& voltArray);
+            // For voltmeter mode
+            void handle_volt_meter();
+            // processes static samples and sends them to UI
+            void handle_static_samples(bool data_accumulation);
+            // sends live samples to UI
+            void share_live_data_to_ui_simple(bool is_trigger_frame_start, std::vector<float>& voltArray);
+            // processes incoming data from RP2040 in data accumulation, stores the data and sends live data to UI via decimation
+            void process_and_send_decimated_data_from_accumulation_samples(std::vector<float>& voltArray);
+    };
+
+    RP_DATA_PROCESSOR rp_data_processor;
 
     // RP2040 commands
     uint8_t oscilloscopeStreamByte = 1;
@@ -63,9 +114,6 @@ private:
     bool rpConnected = false;
     std::string rpPortName;
 
-    HANDLE hStream = INVALID_HANDLE_VALUE; // Persistent handle for streaming
-    std::vector<uint8_t> streamRXBuffer;   // Buffer to stitch fragmented USB packets
-
     uint8_t prev_voltage_mode; // to keep track of voltage mode change
     uint8_t current_voltage_mode = 0; // current rp2040 voltage mode 
     bool is_first_voltage_mode = true; // becomes false when the initial voltage mode data is sent to the UI
@@ -74,14 +122,12 @@ private:
 
     float min_volt, max_volt, period_ms, duty_cycle, frequency, vpp; // signal analytics variables
 
-    float voltArray_trigger[SCREEN_POINTS_CAP]; // stores the actual input voltages in TRIGGER mode for a complete single frame
-    uint16_t voltArray_trigger_elements_written = 0; // number of elements written to voltArray_trigger
-
-    // Stores the static samples retrived from rp2040
-    // Can store a maximum of 90K samples, corresponding to 45ms of data at 2MSPS
-    float static_samples_data[STATIC_DATA_MAX_LEN];
-
     uint32_t current_sampling_rate;
+
+    bool prev_data_accumulation = false;
+
+    HANDLE hStream = INVALID_HANDLE_VALUE; // Persistent handle for streaming
+    std::vector<uint8_t> streamRXBuffer;   // Buffer to stitch fragmented USB packets
 
     std::mutex streamMutex;
     struct TEMP_hStream {
@@ -144,7 +190,7 @@ private:
         );
 
         if (hSerial == INVALID_HANDLE_VALUE) {
-            std::cout << "[RPSerial] CreateFileA failed on " << portName
+            debug_cout << "[RPSerial] CreateFileA failed on " << portName
                       << " (GetLastError=" << GetLastError() << ")\n";
             return INVALID_HANDLE_VALUE;
         }
@@ -165,10 +211,10 @@ private:
             dcb.fRtsControl = RTS_CONTROL_ENABLE;
 
             if (!SetCommState(hSerial, &dcb)) {
-                std::cout << "[RPSerial] SetCommState failed (GetLastError=" << GetLastError() << ")\n";
+                debug_cout << "[RPSerial] SetCommState failed (GetLastError=" << GetLastError() << ")\n";
             }
         } else {
-            std::cout << "[RPSerial] GetCommState failed (GetLastError=" << GetLastError() << ")\n";
+            debug_cout << "[RPSerial] GetCommState failed (GetLastError=" << GetLastError() << ")\n";
         }
 
         // Explicitly force usbser.sys to emit USB SET_CONTROL_LINE_STATE (DTR=1, RTS=1)
@@ -307,7 +353,11 @@ public:
     double gains[2] = {0.0, 0.0};
     double offsets[2] = {0.0, 0.0};
 
-    RPSerial(int baudRate, UIhandler& ui) : baudRate(baudRate), UI(ui) {
+    // Latest intex of static data writing (only works in pseudo-static mode, that is, rp2040 streams 3600 samples every 15ms)
+    uint32_t latest_sample_idx_in_static_data = 0;
+
+    RPSerial(int baudRate, UIhandler& ui)
+        : baudRate(baudRate), UI(ui), rp_data_processor(*this) {
         UI.setSerial(this);
     }
 
@@ -322,7 +372,7 @@ public:
         while (!rpConnected && isRunningRef.load()) {
             const std::vector<std::string> ports = getCandidatePorts();
             if (ports.empty()) {
-                std::cout << "[RPSerial] No matching VID_2E8A&PID_1697 ports found.\n";
+                debug_cout << "[RPSerial] No matching VID_2E8A&PID_1697 ports found.\n";
             }
 
             for (const auto& portName : ports) {
@@ -344,25 +394,25 @@ public:
                 // Send 5-byte Ping command (0x05, 0, 0, 0, 0) and read 4-byte Pong
                 setSerialTimeouts(hSerial, 50, 200, 50);
                 if (!sendCommand(hSerial, pingByte, 0)) {
-                    std::cout << "[RPSerial] Ping WriteFile failed on " << portName
+                    debug_cout << "[RPSerial] Ping WriteFile failed on " << portName
                               << " (GetLastError=" << GetLastError() << ")\n";
                 } else {
                     uint8_t responseBuf[4] = {0};
                     if (readExact(hSerial, responseBuf, 4, 300)) {
                         if (responseBuf[0] == 0x01 && responseBuf[1] == 0x06 &&
                             responseBuf[2] == 0x09 && responseBuf[3] == 0x07) {
-                            std::cout << "Detected RP2040 at " << portName << "\n";
+                            debug_cout << "Detected RP2040 at " << portName << "\n";
                             rpPortName = portName;
                             rpConnected = true;
                             CloseHandle(hSerial);
                             return;
                         } else {
-                            std::cout << "[RPSerial] Unexpected pong bytes on " << portName << ": "
+                            debug_cout << "[RPSerial] Unexpected pong bytes on " << portName << ": "
                                       << std::hex << (int)responseBuf[0] << " " << (int)responseBuf[1] << " "
                                       << (int)responseBuf[2] << " " << (int)responseBuf[3] << std::dec << "\n";
                         }
                     } else {
-                        std::cout << "[RPSerial] Ping timed out waiting for 4-byte pong on " << portName << "\n";
+                        debug_cout << "[RPSerial] Ping timed out waiting for 4-byte pong on " << portName << "\n";
                     }
                 }
 
@@ -399,7 +449,7 @@ public:
         setSerialTimeouts(hSerial, 50, 250, 50);
 
         if (!sendCommand(hSerial, calibConstReqByte, 0)) {
-            std::cout << "Error requesting RP2040 for gain and offset constants\n";
+            debug_cout << "Error requesting RP2040 for gain and offset constants\n";
             CloseHandle(hSerial);
             return false;
         }
@@ -414,8 +464,8 @@ public:
             std::memcpy(&offsets[0], &rxBuffer[16], 8);
             std::memcpy(&offsets[1], &rxBuffer[24], 8);
 
-            std::cout << "Gains: [" << gains[0] << ", " << gains[1] << "]\n";
-            std::cout << "Offsets: [" << offsets[0] << ", " << offsets[1] << "]\n";
+            debug_cout << "Gains: [" << gains[0] << ", " << gains[1] << "]\n";
+            debug_cout << "Offsets: [" << offsets[0] << ", " << offsets[1] << "]\n";
             return true;
         }
 
@@ -543,12 +593,17 @@ public:
             bool is_trigger_frame_start = header_data[8];
             bool is_static_data = header_data[9];
 
-            uint32_t latest_sample_idx_in_static_data;
-            memcpy(&latest_sample_idx_in_static_data, &header_data[10], sizeof(uint32_t));
-
             bool samples_in_pair = header_data[13];
             memcpy(&current_sampling_rate, &header_data[14], sizeof(uint32_t));
             UI.updateSamplingRate(current_sampling_rate);
+
+            bool data_accumulation = header_data[16] == 1 ? true : false;
+            if(!data_accumulation) memcpy(&latest_sample_idx_in_static_data, &header_data[10], sizeof(uint32_t));
+
+            if(prev_data_accumulation != data_accumulation && data_accumulation == true){
+                latest_sample_idx_in_static_data = 0;
+                rp_data_processor.reset_accumulation();
+            }
 
             if (prev_voltage_mode != current_voltage_mode || is_first_voltage_mode) {
                 newMode = current_voltage_mode;
@@ -559,110 +614,35 @@ public:
             double gain = gains[current_voltage_mode];
             double offset = offsets[current_voltage_mode];
 
-            printf("Received %zu voltage points. \n", USB_DATA_WORDS);
+            rp_data_processor.set_data_parents(gain, offset, USB_DATA_WORDS, payload_elements);
+
+            debug_printf("Received %zu voltage points. Sampling rate: %d SPS. \n", USB_DATA_WORDS, current_sampling_rate);
 
             if (UI.settings.device_mode == 0) {
                 if (!is_static_data) {
-                    // ----------- LIVE DATA LOGIC -----------
-
                     // stores the actual input voltages
                     // store double the given data if given samples are not in pair to keep up with the 2 sample per x-value constraint of UI
                     std::vector<float> voltArray;
                     voltArray.reserve(USB_DATA_WORDS * (samples_in_pair ? 1 : 2));
 
                     if(UI.settings.screen_time_frame >= 0.5f){
-                        for (int i = 0; i < USB_DATA_WORDS; i++) {
-                            float volt = static_cast<float>((payload_elements[i] * gain + offset));
-                            voltArray.push_back(volt);
-                            if (!samples_in_pair) voltArray.push_back(volt); // Push twice if RP2040 is sending single-data to align with UI constraints
-                        } 
+                        if(data_accumulation){
+                            rp_data_processor.process_and_send_decimated_data_from_accumulation_samples(voltArray);
+                        } else {
+                            rp_data_processor.simple_voltArray_write(voltArray, samples_in_pair);
+                        }
                     } else {
                         // When time frame < 0.5ms, the rp2040 send the data of whole 0.5ms regardless of the time frame
                         // We only the take teh first required amount of samples to fill the time-frame of the graph requested by the user
                         // NO NEED TO TAKE ACTION FOR PAIR-SAMPLE DATA AS SAMPLES HERE WILL ALWAYS BE IN SINGLE-SAMPLE FORMAT
-
-                        double timeFraction = static_cast<double>(UI.settings.screen_time_frame) * 2.0;
-                        double numEffectiveSamples = USB_DATA_WORDS * timeFraction; // Number of effective input samples in the requested time frame
-
-                        for (size_t k = 0; k < USB_DATA_WORDS; k++) {
-                            // Map output index k [0 .. USB_DATA_WORDS-1] onto input pair index [0 .. numEffectiveSamples]
-                            double pos = (static_cast<double>(k) / USB_DATA_WORDS) * numEffectiveSamples;
-                            size_t idx0 = static_cast<size_t>(pos);
-                            if (idx0 >= USB_DATA_WORDS - 1) idx0 = USB_DATA_WORDS - 1;
-                            size_t idx1 = (idx0 + 1 < USB_DATA_WORDS) ? (idx0 + 1) : (USB_DATA_WORDS - 1);
-                            double frac = pos - idx0;
-
-                            double adc0 = static_cast<double>(payload_elements[idx0]);
-                            double adc1 = static_cast<double>(payload_elements[idx1]);
-
-                            double adcInterp = adc0 + frac * (adc1 - adc0);
-                            float voltInterp = static_cast<float>(adcInterp * gain + offset);
-
-                            // Push twice to preserve the UI's expected pair format
-                            voltArray.push_back(voltInterp);
-                            voltArray.push_back(voltInterp);
-                        }
+                        rp_data_processor.sample_upscaling_voltArray_write(voltArray);
                     }
-
-                    if (UI.settings.oscilloscope_mode == 1) {
-                        // -------------- TRIGGER MODE LOGIC --------------
-
-                        if (is_trigger_frame_start) {
-                            voltArray_trigger_elements_written = 0; // Start fresh at index 0
-                        }
-
-                        // Ignore orphan continuation packets if we haven't seen a frame start yet
-                        if (is_trigger_frame_start || voltArray_trigger_elements_written > 0) {
-                            size_t spaceLeft = (voltArray_trigger_elements_written < 2000)
-                                ? (2000 - voltArray_trigger_elements_written)
-                                : 0;
-                            size_t toCopy = (voltArray.size() < spaceLeft) ? voltArray.size() : spaceLeft;
-
-                            if (toCopy > 0) {
-                                memcpy(&voltArray_trigger[voltArray_trigger_elements_written], voltArray.data(), toCopy * sizeof(float));
-                                voltArray_trigger_elements_written += toCopy;
-                            }
-
-                            if (voltArray_trigger_elements_written >= 2000) {
-                                UI.share_live_frame(voltArray_trigger, 2000);
-                                voltArray_trigger_elements_written = 0;
-                            }
-                        }
-                    } else if (UI.settings.oscilloscope_mode == 0) {
-                        // -------------- ROLL MODE LOGIC --------------
-
-                        voltArray_trigger_elements_written = 0;
-                        UI.share_live_frame(voltArray.data(), voltArray.size());   
-
-                        #if DEBUG_MODE
-                            printf("Latest Live Min/Max: %.2f, %.2f \n", voltArray[voltArray.size() - 2], voltArray[voltArray.size() - 1]);   // Print the latest min/max      
-                        #endif        
-                    }
+                    rp_data_processor.share_live_data_to_ui_simple(is_trigger_frame_start, voltArray);
                 } else {
-                    // ----------- STATIC DATA LOGIC -----------
-
-                    // Calculate volage based on adc values
-                    for (size_t i = 0; i < USB_DATA_WORDS && i < STATIC_DATA_MAX_LEN; i++) {
-                        static_samples_data[i] = static_cast<float>(payload_elements[i] * gain + offset);
-                    }
-
-                    if (latest_sample_idx_in_static_data < STATIC_DATA_MAX_LEN && latest_sample_idx_in_static_data < USB_DATA_WORDS) {
-                        UI.share_static_frame(static_samples_data, latest_sample_idx_in_static_data, USB_DATA_WORDS);
-                    }
+                    rp_data_processor.handle_static_samples(data_accumulation);
                 }
             } else {
-                // ----------- VOLTMETER MODE LOGIC -----------
-
-                uint16_t adc = payload_elements[0];
-                float voltage = static_cast<float>((adc * gain + offset));
-
-                #if DEBUG_MODE
-                    printf("Average voltage: %.2f\n", voltage);
-                #endif
-
-                std::ostringstream jsMessage;
-                jsMessage << "voltmeterReading:" << voltage;
-                UI.sendMessageToJS(jsMessage.str()); // send data to UI
+                rp_data_processor.handle_volt_meter();
             }
 
             // Update Signal analytics every 100ms in the UI
@@ -679,6 +659,7 @@ public:
             }
 
             prev_voltage_mode = current_voltage_mode;
+            prev_data_accumulation = data_accumulation;
         }
     }
 };

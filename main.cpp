@@ -5,6 +5,7 @@
 #include <atomic>
 #include "UIhandler.h"
 #include "serial.h"
+#include "debugging.h"
 
 UIhandler UI;
 RPSerial serial(2000000, UI);
@@ -12,8 +13,6 @@ RPSerial serial(2000000, UI);
 std::atomic<bool> isAppRunning = true; // flag to indicate if teh app is still running (only becomes false when the UI window is closed)
 std::atomic<bool> rpConnected = false; //  flag to indicate rp2040 connection state
 std::atomic<bool> isRpInitialized = false; // flag to if rp2040 requires initialization commands to fetch gain and offset constants and start ADC streaming
-
-#define DEBUG_MODE true
 
 int main() {
     
@@ -40,7 +39,7 @@ int main() {
             if(!serial.isConnected()){
                 if(rpConnected) UI.sendMessageToJS("connState:false");
                 rpConnected = false;
-                std::cout << "RP2040 not connected, scanning ports...\n";
+                debug_printf("RP2040 not connected, scanning ports...\n");
                 serial.scanForRp(isAppRunning);
             } else {
                 if(rpConnected == false){

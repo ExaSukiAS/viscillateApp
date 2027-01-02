@@ -13,6 +13,7 @@
 #include <atomic> 
 #include "resource.h" 
 #include <functional>
+#include "debugging.h"
 
 #pragma comment(lib, "dwmapi.lib")
 
@@ -223,7 +224,7 @@ private:
 public:
     std::atomic<bool> isJSinitialized = false; // flag to indicate is javascript is initialized
 
-    const int maxPointsPerGraphFrame = 1000; // max number of points on a single frame of the graph
+    const uint16_t maxPointsPerGraphFrame = 2000; // max number of points on a single frame of the graph
 
     struct device_settings{
         volatile uint8_t device_mode = 0; // 0 -> oscilloscope, 1 -> voltmeter

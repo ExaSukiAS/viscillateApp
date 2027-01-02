@@ -102,7 +102,7 @@ export function updateGraphBasedOnStaticData(centerIdx, timeFrame) {
     );
     if (maxSamples <= 0) return;
 
-    const totalSamplesInTimeFrame = Math.max(1, Math.round(staticBufferSamplingRate * (timeFrame / 1000)));
+    const totalSamplesInTimeFrame = Math.max(1, Math.round(staticBufferSamplingRate * (timeFrame / 1000.0)));
 
     const rawStart = Math.round(centerIdx - totalSamplesInTimeFrame / 2);
     const startIdx = Math.max(0, rawStart);
@@ -115,7 +115,6 @@ export function updateGraphBasedOnStaticData(centerIdx, timeFrame) {
 
     if(timeFrame >= 0.5){
         const numPoints = Math.floor(ONE_FRAME_POINTS / 2);
-        if (numPoints <= 0) return;
         const step = Math.max(1, totalSamplesInTimeFrame / numPoints); // Fractional step ensures the full timeFrame is covered without dropping tail samples
         if (currentSignalMode == 0) {
             // OVERSAMPLING DECIMATION

@@ -1,4 +1,5 @@
 #include "serial.h"
+#include "debugging.h"
 
 // Sets the mode to oscilloscope or voltmeter
 // mode -> 0 for oscilloscope, 1 for voltmeter
@@ -30,7 +31,7 @@ bool RPSerial::setDeviceMode(int mode, bool drainBuffer) {
     if (ok) {
         UI.settings.device_mode = mode;
     } else {
-        std::cout << "Error requesting RP2040 for ADC stream\n";
+        debug_cout << "Error requesting RP2040 for ADC stream\n";
         CloseHandle(hStream);
         hStream = INVALID_HANDLE_VALUE;
         return false;

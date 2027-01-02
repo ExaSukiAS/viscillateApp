@@ -1,5 +1,6 @@
 #include "UIhandler.h"
 #include "serial.h"
+#include "debugging.h"
 
 void UIhandler::handleJSIPCmsg(std::wstring msg) {
     std::vector<std::wstring> msgParts = splitWstring(msg, L':');
@@ -14,9 +15,9 @@ void UIhandler::handleJSIPCmsg(std::wstring msg) {
 
         if (serial) {
             if (serial->setTimeFrame(settings.screen_time_frame)) {
-                std::cout << "[UIhandler] Time frame updated to: " << settings.screen_time_frame << " ms\n";
+                debug_cout << "[UIhandler] Time frame updated to: " << settings.screen_time_frame << " ms\n";
             } else {
-                std::cout << "[UIhandler] Time frame update rejected by RPSerial.\n";
+                debug_cout << "[UIhandler] Time frame update rejected by RPSerial.\n";
             }
         }
     } else if (msgParts[0] == L"signalPref" && msgParts.size() >= 2) {
@@ -38,14 +39,9 @@ void UIhandler::handleJSIPCmsg(std::wstring msg) {
             if (serial) serial->setDeviceMode(1);
         } else if (mode == L"pause") {
             if (serial) serial->stopADCstream();
-            if (settings.device_mode == 0){
-                // Only request for static samples when:
-                //   (0 < t <= 375ms at oversampling mode) OR (0 < t <= 750ms at peak-detection mode)
-                if ((settings.signal_mode == 0 && settings.screen_time_frame <= 375) || (settings.signal_mode == 1 && settings.screen_time_frame <= 750)){
-                    serial->requestForStaticSamples();
-                }
-            }
+            if (settings.device_mode == 0) serial->requestForStaticSamples();
         } else if (mode == L"play") {
+            serial->latest_sample_idx_in_static_data = 0;
             if (serial) serial->setDeviceMode(settings.device_mode);
         }
     } else if (msgParts[0] == L"oscilloscopeMode" && msgParts.size() >= 2) {
